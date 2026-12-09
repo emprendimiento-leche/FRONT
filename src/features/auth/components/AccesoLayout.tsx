@@ -1,5 +1,5 @@
-import { NOMBRE_APP } from '@/shared/lib/marca';
 import type { ReactNode } from 'react';
+import { NOMBRE_APP } from '@/shared/lib/marca';
 
 /** Pantalla centrada y sin menú para iniciar sesión o cambiar la contraseña. */
 export function AccesoLayout({ titulo, children }: { titulo: string; children: ReactNode }) {
