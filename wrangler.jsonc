@@ -1,0 +1,14 @@
+{
+  "name": "leche-web",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // La API no tiene ruta pública: se llega por Service Binding.
+  "services": [{ "binding": "API", "service": "leche-api" }]
+}

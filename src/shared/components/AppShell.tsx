@@ -1,0 +1,140 @@
+import { Link } from '@tanstack/react-router';
+import {
+  BarChart3,
+  Boxes,
+  ClipboardList,
+  Home,
+  type LucideIcon,
+  Menu,
+  Package,
+  Settings,
+  Tags,
+  Truck,
+} from 'lucide-react';
+import { type ReactNode, useState } from 'react';
+import { useMe } from '@/features/auth/hooks/useMe';
+import { ROL_LABEL } from '@/shared/lib/roles';
+import { cn } from '@/shared/lib/utils';
+import { Badge } from '@/shared/ui/badge';
+import { Button } from '@/shared/ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
+import { Skeleton } from '@/shared/ui/skeleton';
+import { DevUserSwitcher } from './DevUserSwitcher';
+
+type Item =
+  | { label: string; icon: LucideIcon; to: '/' | '/productos' | '/categorias' | '/proveedores' }
+  | { label: string; icon: LucideIcon; to?: undefined };
+
+const ITEMS: Item[] = [
+  { label: 'Inicio', icon: Home, to: '/' },
+  { label: 'Pedidos', icon: ClipboardList },
+  { label: 'Productos', icon: Package, to: '/productos' },
+  { label: 'Categorías', icon: Tags, to: '/categorias' },
+  { label: 'Proveedores', icon: Truck, to: '/proveedores' },
+  { label: 'Inventario', icon: Boxes },
+  { label: 'Reportes', icon: BarChart3 },
+  { label: 'Administración', icon: Settings },
+];
+
+const itemClass =
+  'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors';
+
+function Nav({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <nav aria-label="Principal" className="flex flex-col gap-1 p-3">
+      {ITEMS.map(({ label, icon: Icon, to }) =>
+        to ? (
+          <Link
+            key={label}
+            to={to}
+            onClick={onNavigate}
+            activeOptions={{ exact: to === '/' }}
+            className={cn(itemClass, 'text-sidebar-foreground hover:bg-sidebar-accent')}
+            activeProps={{
+              className:
+                'bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary',
+              'aria-current': 'page',
+            }}
+          >
+            <Icon className="size-5" aria-hidden />
+            {label}
+          </Link>
+        ) : (
+          <span
+            key={label}
+            aria-disabled="true"
+            className={cn(itemClass, 'cursor-not-allowed text-muted-foreground')}
+          >
+            <Icon className="size-5" aria-hidden />
+            {label}
+            <Badge variant="outline" className="ml-auto text-xs">
+              Pronto
+            </Badge>
+          </span>
+        ),
+      )}
+    </nav>
+  );
+}
+
+const Logo = () => (
+  <span className="text-lg font-semibold tracking-tight whitespace-nowrap text-primary">
+    Lácteos del Valle
+  </span>
+);
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const { data: me, isLoading } = useMe();
+
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[16rem_1fr]">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-sidebar md:flex">
+        <div className="flex h-14 items-center border-b px-5">
+          <Logo />
+        </div>
+        <Nav />
+      </aside>
+
+      <div className="flex min-w-0 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur md:px-6">
+          <Sheet open={menuAbierto} onOpenChange={setMenuAbierto}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Abrir menú">
+                <Menu aria-hidden />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-72 bg-sidebar p-0">
+              <div className="flex h-14 items-center border-b px-5">
+                <SheetTitle asChild>
+                  <span className="text-lg font-semibold text-primary">Lácteos del Valle</span>
+                </SheetTitle>
+                <SheetDescription className="sr-only">Menú de navegación</SheetDescription>
+              </div>
+              <Nav onNavigate={() => setMenuAbierto(false)} />
+            </SheetContent>
+          </Sheet>
+          <span className="min-w-0 shrink md:hidden">
+            <Logo />
+          </span>
+
+          <div className="ml-auto flex shrink-0 items-center gap-3">
+            <DevUserSwitcher />
+            {isLoading ? (
+              <Skeleton className="h-9 w-28" />
+            ) : me ? (
+              <div
+                className={cn('text-right leading-tight', import.meta.env.DEV && 'hidden sm:block')}
+              >
+                <p className="hidden max-w-32 truncate text-sm font-medium sm:block">{me.nombre}</p>
+                <p className="text-xs text-muted-foreground">{ROL_LABEL[me.rol]}</p>
+              </div>
+            ) : null}
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-6">{children}</main>
+      </div>
+    </div>
+  );
+}
