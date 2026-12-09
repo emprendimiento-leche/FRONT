@@ -1,9 +1,10 @@
 import { type EstadoPedido, hoyLima } from '@leche/back/contract';
 import { Link } from '@tanstack/react-router';
-import { CalendarClock, GripVertical, Phone } from 'lucide-react';
+import { CalendarClock, GripVertical } from 'lucide-react';
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
+import { ContactoCliente } from '@/features/clientes/components/ContactoCliente';
 import { EstadoPagoBadge } from '@/features/pagos/components/EstadoPagoBadge';
-import { antiguedad, formatFechaNegocio } from '@/shared/lib/dates';
+import { antiguedad, etiquetaCompromiso, formatFechaNegocio } from '@/shared/lib/dates';
 import { formatSoles } from '@/shared/lib/money';
 import { cn } from '@/shared/lib/utils';
 import type { PedidoTarjeta } from '../api/pedidos';
@@ -28,7 +29,7 @@ function Compromiso({ fecha }: { fecha: string }) {
       : fecha === hoy
         ? 'font-semibold text-foreground'
         : 'text-muted-foreground';
-  const texto = fecha < hoy ? 'Vencido' : fecha === hoy ? 'Hoy' : formatFechaNegocio(fecha);
+  const texto = fecha < hoy ? 'Vencido' : etiquetaCompromiso(fecha);
   return (
     <span className={cn('inline-flex items-center gap-1', clase)}>
       <CalendarClock className="size-3.5" aria-hidden />
@@ -69,14 +70,11 @@ export function TarjetaPedido({ pedido: p, onCambiar, disabled, asa, className, 
 
       <div>
         <p className="font-medium">{p.clienteNombre ?? 'Sin cliente'}</p>
-        {p.clienteTelefono && (
-          <a
-            href={`tel:${p.clienteTelefono}`}
-            className="inline-flex min-h-11 items-center gap-1 text-primary underline md:min-h-6"
-          >
-            <Phone className="size-3.5" aria-hidden /> {p.clienteTelefono}
-          </a>
-        )}
+        <ContactoCliente
+          compacto
+          nombre={p.clienteNombre ?? 'el cliente'}
+          telefono={p.clienteTelefono}
+        />
       </div>
 
       <p className="line-clamp-2 text-muted-foreground">{p.resumen}</p>
@@ -92,7 +90,7 @@ export function TarjetaPedido({ pedido: p, onCambiar, disabled, asa, className, 
 
       <p className="flex flex-wrap items-center justify-between gap-x-3 text-xs">
         {p.fechaCompromiso ? <Compromiso fecha={p.fechaCompromiso} /> : <span />}
-        <span className="text-muted-foreground">{antiguedad(p.createdAt)}</span>
+        <span className="text-muted-foreground">Creado {antiguedad(p.createdAt)}</span>
       </p>
 
       {onCambiar && (

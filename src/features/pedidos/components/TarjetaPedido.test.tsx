@@ -1,3 +1,4 @@
+import { hoyLima } from '@leche/back/contract';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -58,5 +59,17 @@ describe('TarjetaPedido', () => {
   it('un pedido finalizado no muestra acciones', async () => {
     await renderTarjeta({ ...base, estado: 'entregado', siguientes: [] });
     expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('rotula la antigüedad y la fecha de compromiso, y ofrece llamar y WhatsApp', async () => {
+    await renderTarjeta({
+      ...base,
+      fechaCompromiso: hoyLima(),
+      createdAt: new Date(Date.now() - 2 * 3_600_000).toISOString(),
+    });
+    expect(screen.getByText('Creado hace 2 h')).toBeTruthy();
+    expect(screen.getByText('Para hoy')).toBeTruthy();
+    expect(screen.getByRole('link', { name: /Llamar a Rosa Díaz/ })).toBeTruthy();
+    expect(screen.getByRole('link', { name: /WhatsApp a Rosa Díaz/ })).toBeTruthy();
   });
 });

@@ -2,7 +2,10 @@ import { Link } from '@tanstack/react-router';
 import {
   BarChart3,
   Boxes,
+  ChevronDown,
   Home,
+  KeyRound,
+  LogOut,
   type LucideIcon,
   Menu,
   Package,
@@ -11,11 +14,19 @@ import {
   ShoppingCart,
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
+import { useLogout } from '@/features/auth/hooks/useLogout';
 import { useMe } from '@/features/auth/hooks/useMe';
 import { ROL_LABEL } from '@/shared/lib/roles';
 import { cn } from '@/shared/lib/utils';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/shared/ui/sheet';
 import { Skeleton } from '@/shared/ui/skeleton';
 import { DevUserSwitcher } from './DevUserSwitcher';
@@ -89,6 +100,7 @@ const Logo = () => (
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const { data: me, isLoading } = useMe();
+  const cerrarSesion = useLogout();
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[16rem_1fr]">
@@ -132,12 +144,36 @@ export function AppShell({ children }: { children: ReactNode }) {
             {isLoading ? (
               <Skeleton className="h-9 w-28" />
             ) : me ? (
-              <div
-                className={cn('text-right leading-tight', import.meta.env.DEV && 'hidden sm:block')}
-              >
-                <p className="hidden max-w-32 truncate text-sm font-medium sm:block">{me.nombre}</p>
-                <p className="text-xs text-muted-foreground">{ROL_LABEL[me.rol]}</p>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    className="h-11 gap-2 px-2 text-right leading-tight"
+                    aria-label={`Menú de usuario, ${me.nombre}`}
+                  >
+                    <span className={cn(import.meta.env.DEV && 'hidden sm:block')}>
+                      <span className="hidden max-w-32 truncate text-sm font-medium sm:block">
+                        {me.nombre}
+                      </span>
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {ROL_LABEL[me.rol]}
+                      </span>
+                    </span>
+                    <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem asChild>
+                    <Link to="/cambiar-password">
+                      <KeyRound aria-hidden /> Cambiar contraseña
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => void cerrarSesion()}>
+                    <LogOut aria-hidden /> Cerrar sesión
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             ) : null}
           </div>
         </header>

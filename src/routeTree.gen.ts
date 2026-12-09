@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CambiarPasswordRouteImport } from './routes/cambiar-password'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as InventarioRouteImport } from './routes/inventario'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProductosRouteImport } from './routes/productos'
 import { Route as ProveedoresRouteImport } from './routes/proveedores'
 import { Route as ReportesRouteImport } from './routes/reportes'
@@ -46,6 +48,7 @@ import { Route as VentasIndexRouteImport } from './routes/ventas.index'
 import { Route as VentasClientesRouteImport } from './routes/ventas.clientes'
 import { Route as VentasCobranzasRouteImport } from './routes/ventas.cobranzas'
 import { Route as VentasMostradorRouteImport } from './routes/ventas.mostrador'
+import { Route as VentasNuevaRouteImport } from './routes/ventas.nueva'
 import { Route as VentasTableroRouteImport } from './routes/ventas.tablero'
 import { Route as VentasPedidosIndexRouteImport } from './routes/ventas.pedidos.index'
 import { Route as VentasPedidosNuevoRouteImport } from './routes/ventas.pedidos.nuevo'
@@ -62,6 +65,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CambiarPasswordRoute = CambiarPasswordRouteImport.update({
+  id: '/cambiar-password',
+  path: '/cambiar-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CatalogoRoute = CatalogoRouteImport.update({
   id: '/catalogo',
   path: '/catalogo',
@@ -75,6 +83,11 @@ const CategoriasRoute = CategoriasRouteImport.update({
 const InventarioRoute = InventarioRouteImport.update({
   id: '/inventario',
   path: '/inventario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductosRoute = ProductosRouteImport.update({
@@ -237,6 +250,11 @@ const VentasMostradorRoute = VentasMostradorRouteImport.update({
   path: '/mostrador',
   getParentRoute: () => VentasRoute,
 } as any)
+const VentasNuevaRoute = VentasNuevaRouteImport.update({
+  id: '/nueva',
+  path: '/nueva',
+  getParentRoute: () => VentasRoute,
+} as any)
 const VentasTableroRoute = VentasTableroRouteImport.update({
   id: '/tablero',
   path: '/tablero',
@@ -266,9 +284,11 @@ const VentasPedidosIdEditarRoute = VentasPedidosIdEditarRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/cambiar-password': typeof CambiarPasswordRoute
   '/catalogo': typeof CatalogoRouteWithChildren
   '/categorias': typeof CategoriasRoute
   '/inventario': typeof InventarioRouteWithChildren
+  '/login': typeof LoginRoute
   '/productos': typeof ProductosRoute
   '/proveedores': typeof ProveedoresRoute
   '/reportes': typeof ReportesRouteWithChildren
@@ -295,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/ventas/clientes': typeof VentasClientesRoute
   '/ventas/cobranzas': typeof VentasCobranzasRoute
   '/ventas/mostrador': typeof VentasMostradorRoute
+  '/ventas/nueva': typeof VentasNuevaRoute
   '/ventas/tablero': typeof VentasTableroRoute
   '/admin/': typeof AdminIndexRoute
   '/catalogo/': typeof CatalogoIndexRoute
@@ -309,7 +330,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/cambiar-password': typeof CambiarPasswordRoute
   '/categorias': typeof CategoriasRoute
+  '/login': typeof LoginRoute
   '/productos': typeof ProductosRoute
   '/proveedores': typeof ProveedoresRoute
   '/admin/actividad': typeof AdminActividadRoute
@@ -334,6 +357,7 @@ export interface FileRoutesByTo {
   '/ventas/clientes': typeof VentasClientesRoute
   '/ventas/cobranzas': typeof VentasCobranzasRoute
   '/ventas/mostrador': typeof VentasMostradorRoute
+  '/ventas/nueva': typeof VentasNuevaRoute
   '/ventas/tablero': typeof VentasTableroRoute
   '/admin': typeof AdminIndexRoute
   '/catalogo': typeof CatalogoIndexRoute
@@ -350,9 +374,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/cambiar-password': typeof CambiarPasswordRoute
   '/catalogo': typeof CatalogoRouteWithChildren
   '/categorias': typeof CategoriasRoute
   '/inventario': typeof InventarioRouteWithChildren
+  '/login': typeof LoginRoute
   '/productos': typeof ProductosRoute
   '/proveedores': typeof ProveedoresRoute
   '/reportes': typeof ReportesRouteWithChildren
@@ -379,6 +405,7 @@ export interface FileRoutesById {
   '/ventas/clientes': typeof VentasClientesRoute
   '/ventas/cobranzas': typeof VentasCobranzasRoute
   '/ventas/mostrador': typeof VentasMostradorRoute
+  '/ventas/nueva': typeof VentasNuevaRoute
   '/ventas/tablero': typeof VentasTableroRoute
   '/admin/': typeof AdminIndexRoute
   '/catalogo/': typeof CatalogoIndexRoute
@@ -396,9 +423,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/cambiar-password'
     | '/catalogo'
     | '/categorias'
     | '/inventario'
+    | '/login'
     | '/productos'
     | '/proveedores'
     | '/reportes'
@@ -425,6 +454,7 @@ export interface FileRouteTypes {
     | '/ventas/clientes'
     | '/ventas/cobranzas'
     | '/ventas/mostrador'
+    | '/ventas/nueva'
     | '/ventas/tablero'
     | '/admin/'
     | '/catalogo/'
@@ -439,7 +469,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/cambiar-password'
     | '/categorias'
+    | '/login'
     | '/productos'
     | '/proveedores'
     | '/admin/actividad'
@@ -464,6 +496,7 @@ export interface FileRouteTypes {
     | '/ventas/clientes'
     | '/ventas/cobranzas'
     | '/ventas/mostrador'
+    | '/ventas/nueva'
     | '/ventas/tablero'
     | '/admin'
     | '/catalogo'
@@ -479,9 +512,11 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/cambiar-password'
     | '/catalogo'
     | '/categorias'
     | '/inventario'
+    | '/login'
     | '/productos'
     | '/proveedores'
     | '/reportes'
@@ -508,6 +543,7 @@ export interface FileRouteTypes {
     | '/ventas/clientes'
     | '/ventas/cobranzas'
     | '/ventas/mostrador'
+    | '/ventas/nueva'
     | '/ventas/tablero'
     | '/admin/'
     | '/catalogo/'
@@ -524,9 +560,11 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  CambiarPasswordRoute: typeof CambiarPasswordRoute
   CatalogoRoute: typeof CatalogoRouteWithChildren
   CategoriasRoute: typeof CategoriasRoute
   InventarioRoute: typeof InventarioRouteWithChildren
+  LoginRoute: typeof LoginRoute
   ProductosRoute: typeof ProductosRoute
   ProveedoresRoute: typeof ProveedoresRoute
   ReportesRoute: typeof ReportesRouteWithChildren
@@ -553,6 +591,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cambiar-password': {
+      id: '/cambiar-password'
+      path: '/cambiar-password'
+      fullPath: '/cambiar-password'
+      preLoaderRoute: typeof CambiarPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/catalogo': {
       id: '/catalogo'
       path: '/catalogo'
@@ -572,6 +617,13 @@ declare module '@tanstack/react-router' {
       path: '/inventario'
       fullPath: '/inventario'
       preLoaderRoute: typeof InventarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/productos': {
@@ -798,6 +850,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VentasMostradorRouteImport
       parentRoute: typeof VentasRoute
     }
+    '/ventas/nueva': {
+      id: '/ventas/nueva'
+      path: '/nueva'
+      fullPath: '/ventas/nueva'
+      preLoaderRoute: typeof VentasNuevaRouteImport
+      parentRoute: typeof VentasRoute
+    }
     '/ventas/tablero': {
       id: '/ventas/tablero'
       path: '/tablero'
@@ -918,6 +977,7 @@ interface VentasRouteChildren {
   VentasClientesRoute: typeof VentasClientesRoute
   VentasCobranzasRoute: typeof VentasCobranzasRoute
   VentasMostradorRoute: typeof VentasMostradorRoute
+  VentasNuevaRoute: typeof VentasNuevaRoute
   VentasTableroRoute: typeof VentasTableroRoute
   VentasIndexRoute: typeof VentasIndexRoute
   VentasPedidosNuevoRoute: typeof VentasPedidosNuevoRoute
@@ -930,6 +990,7 @@ const VentasRouteChildren: VentasRouteChildren = {
   VentasClientesRoute: VentasClientesRoute,
   VentasCobranzasRoute: VentasCobranzasRoute,
   VentasMostradorRoute: VentasMostradorRoute,
+  VentasNuevaRoute: VentasNuevaRoute,
   VentasTableroRoute: VentasTableroRoute,
   VentasIndexRoute: VentasIndexRoute,
   VentasPedidosNuevoRoute: VentasPedidosNuevoRoute,
@@ -944,9 +1005,11 @@ const VentasRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  CambiarPasswordRoute: CambiarPasswordRoute,
   CatalogoRoute: CatalogoRouteWithChildren,
   CategoriasRoute: CategoriasRoute,
   InventarioRoute: InventarioRouteWithChildren,
+  LoginRoute: LoginRoute,
   ProductosRoute: ProductosRoute,
   ProveedoresRoute: ProveedoresRoute,
   ReportesRoute: ReportesRouteWithChildren,

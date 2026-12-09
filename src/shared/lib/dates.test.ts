@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { antiguedad, formatFechaNegocio, textoVencimiento } from './dates';
+import {
+  antiguedad,
+  etiquetaCompromiso,
+  formatFecha,
+  formatFechaNegocio,
+  textoVencimiento,
+} from './dates';
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -26,5 +32,23 @@ describe('antiguedad', () => {
     expect(antiguedad('2026-12-08T11:55:00Z', ahora)).toBe('hace 5 min');
     expect(antiguedad('2026-12-08T09:00:00Z', ahora)).toBe('hace 3 h');
     expect(antiguedad('2026-12-06T12:00:00Z', ahora)).toBe('hace 2 d');
+  });
+});
+
+describe('formatFecha', () => {
+  it('usa dd/mm/aaaa hh:mm de 24 h en America/Lima', () => {
+    expect(formatFecha('2026-12-08T20:05:00Z')).toBe('08/12/2026 15:05');
+    // 02:00 UTC es la noche anterior en Lima (UTC-5).
+    expect(formatFecha('2026-12-09T02:30:00Z')).toBe('08/12/2026 21:30');
+  });
+});
+
+describe('etiquetaCompromiso', () => {
+  // 2026-12-09 03:00 UTC = 08/12 22:00 en Lima.
+  const ahora = Date.parse('2026-12-09T03:00:00Z');
+  it('compara contra el día de Lima, no el de UTC', () => {
+    expect(etiquetaCompromiso('2026-12-08', ahora)).toBe('Para hoy');
+    expect(etiquetaCompromiso('2026-12-09', ahora)).toBe('Para mañana');
+    expect(etiquetaCompromiso('2026-12-12', ahora)).toBe('Para el 12/12');
   });
 });

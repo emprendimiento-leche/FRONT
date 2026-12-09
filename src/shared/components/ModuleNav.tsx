@@ -1,5 +1,6 @@
-import { Link, type LinkProps, Outlet } from '@tanstack/react-router';
+import { Link, type LinkProps, Outlet, useLocation } from '@tanstack/react-router';
 import type { LucideIcon } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { EnModuloContext } from './PageHeader';
 
@@ -12,34 +13,51 @@ export type ModuleNavItem = {
 };
 
 const tabClass =
-  'inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:px-4 sm:whitespace-nowrap';
+  'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:px-4';
 
 /**
- * Pestañas del módulo. En móvil van en una grilla de 3 columnas (nada queda oculto
- * por scroll); desde `sm` van en una sola fila.
+ * Pestañas del módulo en una sola fila. Si no caben (móvil), la fila se desplaza en
+ * horizontal, con un degradado en el borde derecho como pista, y la pestaña activa se
+ * mantiene a la vista.
  */
 export function ModuleNav({ items, label }: { items: ModuleNavItem[]; label: string }) {
+  const nav = useRef<HTMLElement>(null);
+  // La ruta activa cambia el `aria-current` del enlace; se vuelve a centrar tras cada navegación.
+  const { pathname } = useLocation();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `pathname` dispara el reencuadre
+  useEffect(() => {
+    const activa = nav.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    activa?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }, [pathname]);
+
   return (
-    <nav
-      aria-label={label}
-      className="mb-4 grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 sm:flex sm:w-fit"
-    >
-      {items.map(({ to, label: texto, icon: Icon, search }) => (
-        <Link
-          key={texto}
-          to={to}
-          {...(search ? { search } : {})}
-          className={cn(tabClass)}
-          activeProps={{
-            className: 'bg-background text-foreground shadow-sm',
-            'aria-current': 'page',
-          }}
-        >
-          {Icon && <Icon className="size-4 shrink-0" aria-hidden />}
-          {texto}
-        </Link>
-      ))}
-    </nav>
+    <div className="relative mb-4 sm:w-fit">
+      <nav
+        ref={nav}
+        aria-label={label}
+        className="flex gap-1 overflow-x-auto rounded-lg bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {items.map(({ to, label: texto, icon: Icon, search }) => (
+          <Link
+            key={texto}
+            to={to}
+            {...(search ? { search } : {})}
+            className={cn(tabClass)}
+            activeProps={{
+              className: 'bg-background text-foreground shadow-sm',
+              'aria-current': 'page',
+            }}
+          >
+            {Icon && <Icon className="size-4 shrink-0" aria-hidden />}
+            {texto}
+          </Link>
+        ))}
+      </nav>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 right-0 w-6 rounded-r-lg bg-gradient-to-l from-muted to-transparent sm:hidden"
+      />
+    </div>
   );
 }
 

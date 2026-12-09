@@ -1,6 +1,7 @@
 import type {
   ConfiguracionUpdate,
   ENTIDADES_AUDITORIA,
+  RestablecerPassword,
   Rol,
   UsuarioCreate,
   UsuarioUpdate,
@@ -16,6 +17,14 @@ export const crearUsuario = (json: UsuarioCreate) => unwrap(client.api.v1.usuari
 
 export const actualizarUsuario = (id: number, json: UsuarioUpdate) =>
   unwrap(client.api.v1.usuarios[':id'].$patch({ param: { id: String(id) }, json }));
+
+export const restablecerPassword = (id: number, json: RestablecerPassword) =>
+  unwrap(
+    client.api.v1.usuarios[':id']['restablecer-password'].$post({
+      param: { id: String(id) },
+      json,
+    }),
+  );
 
 export const guardarConfiguracion = (json: ConfiguracionUpdate) =>
   unwrap(client.api.v1.configuracion.$put({ json }));

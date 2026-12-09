@@ -7,7 +7,7 @@ import { useDebouncedValue } from '@/shared/lib/debounce';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
-import { type ClienteDetalle, fetchCliente } from '../api/clientes';
+import { type ClienteDetalle, type ClienteResumen, fetchCliente } from '../api/clientes';
 import { useBuscarClientes } from '../hooks/useClientes';
 import { ClienteForm } from './ClienteForm';
 
@@ -16,13 +16,31 @@ export type ClienteOpcion = {
   nombre: string;
   telefono: string | null;
   distrito: string | null;
+  /** Ej. "DNI 45873126"; vacío si el cliente no tiene documento. */
+  documento?: string | null;
 };
+
+/** Segunda línea del cliente: documento · teléfono · distrito, solo lo que exista. */
+export const detalleCliente = (c: {
+  documento?: string | null;
+  telefono: string | null;
+  distrito: string | null;
+}): string => [c.documento, c.telefono, c.distrito].filter(Boolean).join(' · ');
 
 export const aOpcion = (c: ClienteDetalle): ClienteOpcion => ({
   id: c.id,
   nombre: c.nombre,
   telefono: c.telefono,
+  documento: c.documento ? `${c.documentoTipo} ${c.documento}` : null,
   distrito: c.direcciones.find((d) => d.principal)?.distrito ?? c.direcciones[0]?.distrito ?? null,
+});
+
+const opcionDe = (c: ClienteResumen): ClienteOpcion => ({
+  id: c.id,
+  nombre: c.nombre,
+  telefono: c.telefono,
+  documento: c.documento ? `${c.documentoTipo} ${c.documento}` : null,
+  distrito: c.distritoPrincipal,
 });
 
 type Props = {
@@ -85,12 +103,7 @@ export function ClienteCombobox({ id, value, onChange, invalid }: Props) {
   const confirmarOpcion = (i: number) => {
     const c = resultados[i];
     if (c) {
-      elegir({
-        id: c.id,
-        nombre: c.nombre,
-        telefono: c.telefono,
-        distrito: c.distritoPrincipal,
-      });
+      elegir(opcionDe(c));
     } else if (i === iBuscar && tipoBuscado) abrirRegistro({ tipo: tipoBuscado, numero: buscado });
     else abrirRegistro();
   };
@@ -135,7 +148,7 @@ export function ClienteCombobox({ id, value, onChange, invalid }: Props) {
           aria-activedescendant={abierto ? opcionId(activo) : undefined}
           aria-invalid={invalid}
           autoComplete="off"
-          placeholder="Buscar por nombre, teléfono o documento"
+          placeholder="Nombre, teléfono o DNI/RUC"
           className={value ? 'pr-12' : undefined}
           value={mostrado}
           onChange={(e) => {
@@ -168,10 +181,8 @@ export function ClienteCombobox({ id, value, onChange, invalid }: Props) {
           </Button>
         )}
       </div>
-      {value && !editando && (
-        <p className="mt-1 text-sm text-muted-foreground">
-          {[value.telefono, value.distrito].filter(Boolean).join(' · ') || 'Sin teléfono'}
-        </p>
+      {value && !editando && detalleCliente(value) && (
+        <p className="mt-1 text-sm text-muted-foreground">{detalleCliente(value)}</p>
       )}
 
       {abierto && (
@@ -211,9 +222,9 @@ export function ClienteCombobox({ id, value, onChange, invalid }: Props) {
               onKeyDown={() => {}}
             >
               <p className="font-medium">{c.nombre}</p>
-              <p className="text-xs text-muted-foreground">
-                {[c.telefono, c.distritoPrincipal].filter(Boolean).join(' · ') || 'Sin teléfono'}
-              </p>
+              {detalleCliente(opcionDe(c)) && (
+                <p className="text-xs text-muted-foreground">{detalleCliente(opcionDe(c))}</p>
+              )}
             </li>
           ))}
           {ofrecerBusqueda && tipoBuscado && (

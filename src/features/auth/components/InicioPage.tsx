@@ -14,7 +14,6 @@ import {
   CircleCheck,
   HandCoins,
   type LucideIcon,
-  Plus,
   Receipt,
   ShoppingCart,
   Store,
@@ -34,15 +33,14 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { useConfig, useMe } from '../hooks/useMe';
 
 type Acceso = {
-  to: '/ventas/mostrador' | '/ventas/pedidos/nuevo' | '/compras/nueva';
+  to: '/ventas/nueva' | '/compras/nueva';
   titulo: string;
   icon: LucideIcon;
   roles: readonly Rol[];
 };
 
 const ACCESOS: Acceso[] = [
-  { to: '/ventas/mostrador', titulo: 'Venta rápida', icon: Store, roles: ['admin', 'ventas'] },
-  { to: '/ventas/pedidos/nuevo', titulo: 'Nuevo pedido', icon: Plus, roles: ['admin', 'ventas'] },
+  { to: '/ventas/nueva', titulo: 'Nueva venta', icon: Store, roles: ['admin', 'ventas'] },
   { to: '/compras/nueva', titulo: 'Nueva compra', icon: Receipt, roles: ['admin', 'bodega'] },
 ];
 

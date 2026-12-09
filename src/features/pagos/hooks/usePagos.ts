@@ -39,6 +39,18 @@ export function useAnularPago() {
   });
 }
 
+/** Adelanto al crear un pedido: el id se conoce recién cuando el pedido ya existe. */
+export function useRegistrarAdelanto() {
+  const invalidar = useInvalidarCobros();
+  return useMutation({
+    mutationFn: (v: { pedidoId: number; pago: PagoCreate }) => registrarPago(v.pedidoId, v.pago),
+    onSuccess: async () => {
+      await invalidar();
+      toast.success('Adelanto registrado');
+    },
+  });
+}
+
 export function useVentaMostrador() {
   const invalidar = useInvalidarCobros();
   const qc = useQueryClient();

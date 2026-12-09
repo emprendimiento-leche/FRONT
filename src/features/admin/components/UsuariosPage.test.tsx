@@ -7,8 +7,22 @@ import { UsuariosPage } from './UsuariosPage';
 vi.mock('../api/admin', () => ({ fetchUsuarios: vi.fn() }));
 
 const usuarios = [
-  { id: 1, email: 'admin@leche.local', nombre: 'Ana Admin', rol: 'admin', activo: true },
-  { id: 2, email: 'ventas@leche.local', nombre: 'Vera Ventas', rol: 'ventas', activo: true },
+  {
+    id: 1,
+    email: 'admin@leche.local',
+    nombre: 'Ana Admin',
+    rol: 'admin',
+    activo: true,
+    debeCambiarPassword: false,
+  },
+  {
+    id: 2,
+    email: 'ventas@leche.local',
+    nombre: 'Vera Ventas',
+    rol: 'ventas',
+    activo: true,
+    debeCambiarPassword: true,
+  },
 ];
 
 describe('<UsuariosPage>', () => {
@@ -33,7 +47,9 @@ describe('<UsuariosPage>', () => {
     const otro = filas.find((f) => within(f).queryByText('Vera Ventas'));
     if (!yo || !otro) throw new Error('faltan filas');
     expect(within(yo).getByText('Tú')).toBeTruthy();
-    expect(within(yo).queryByRole('button', { name: /Desactivar/ })).toBeNull();
-    expect(within(otro).getByRole('button', { name: /Desactivar/ })).toBeTruthy();
+    expect(within(yo).queryByRole('button', { name: /Más acciones/ })).toBeNull();
+    expect(within(otro).getByRole('button', { name: /Más acciones de Vera Ventas/ })).toBeTruthy();
+    expect(within(otro).getByText('Debe cambiar contraseña')).toBeTruthy();
+    expect(within(yo).queryByText('Debe cambiar contraseña')).toBeNull();
   });
 });

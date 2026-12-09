@@ -1,8 +1,6 @@
 import type { AppType } from '@leche/back';
 import { hc } from 'hono/client';
 
-export const DEV_USER_KEY = 'leche.devUser';
-
 export class ApiError extends Error {
   constructor(
     public readonly code: string,
@@ -15,20 +13,8 @@ export class ApiError extends Error {
   }
 }
 
-/** Email elegido en el selector "Ver como" (solo existe en desarrollo). */
-export function getDevUser(): string | null {
-  return import.meta.env.DEV ? localStorage.getItem(DEV_USER_KEY) : null;
-}
-
-const apiFetch: typeof fetch = (input, init) => {
-  const devUser = getDevUser();
-  if (!devUser) return fetch(input, init);
-  const headers = new Headers(init?.headers ?? (input instanceof Request ? input.headers : {}));
-  headers.set('X-Dev-User', devUser);
-  return fetch(input, { ...init, headers });
-};
-
-export const client = hc<AppType>('/', { fetch: apiFetch });
+// Misma origen: el navegador envía la cookie de sesión (credentials: 'same-origin', el valor por defecto de fetch).
+export const client = hc<AppType>('/');
 
 type ErrorBody = { error: { code: string; message: string; details?: unknown } };
 
@@ -59,7 +45,8 @@ export async function unwrap<R extends { ok: boolean; status: number; json(): Pr
 export function errorMessage(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 403) return 'No tienes permiso para esta acción';
-    if (err.status === 401) return 'Tu sesión no es válida';
+    // Credenciales incorrectas: el mensaje de la API ya es claro y no implica sesión vencida.
+    if (err.status === 401 && err.code === 'UNAUTHORIZED') return 'Tu sesión no es válida';
     if (err.code === 'NOT_FOUND') return 'No se encontró el registro';
     return err.message;
   }

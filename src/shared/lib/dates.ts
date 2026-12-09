@@ -1,12 +1,43 @@
-const fmt = new Intl.DateTimeFormat('es-PE', {
+import { hoyLima } from '@leche/back/contract';
+
+/** Partes de un instante en America/Lima; se arma a mano para tener un único formato en todo el sistema. */
+const partes = new Intl.DateTimeFormat('es-PE', {
   timeZone: 'America/Lima',
-  dateStyle: 'short',
-  timeStyle: 'short',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
 });
 
-/** Fecha ISO UTC (instante) -> texto en America/Lima. */
+function partesLima(instante: number) {
+  const p = Object.fromEntries(
+    partes.formatToParts(new Date(instante)).map((x) => [x.type, x.value]),
+  );
+  return {
+    y: p.year ?? '',
+    m: p.month ?? '',
+    d: p.day ?? '',
+    hh: p.hour ?? '',
+    mm: p.minute ?? '',
+  };
+}
+
+/** Fecha ISO UTC (instante) -> "dd/mm/aaaa hh:mm" (24 h) en America/Lima. */
 export function formatFecha(iso: string): string {
-  return fmt.format(new Date(iso));
+  const { y, m, d, hh, mm } = partesLima(new Date(iso).getTime());
+  return `${d}/${m}/${y} ${hh}:${mm}`;
+}
+
+/** "Para hoy" / "Para mañana" / "Para el 12/12" según la fecha de compromiso (YYYY-MM-DD). */
+export function etiquetaCompromiso(fecha: string, ahora: number = Date.now()): string {
+  const hoy = hoyLima(new Date(ahora));
+  if (fecha === hoy) return 'Para hoy';
+  const [y = 0, m = 1, d = 1] = hoy.split('-').map(Number);
+  const manana = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+  if (fecha === manana) return 'Para mañana';
+  return `Para el ${fecha.slice(8, 10)}/${fecha.slice(5, 7)}`;
 }
 
 /**
@@ -33,4 +64,9 @@ export function antiguedad(iso: string, ahora: number = Date.now()): string {
   if (min < 60) return `hace ${min} min`;
   if (min < 60 * 24) return `hace ${Math.floor(min / 60)} h`;
   return `hace ${Math.floor(min / (60 * 24))} d`;
+}
+
+/** Días completos transcurridos desde un instante. */
+export function diasDesde(iso: string, ahora: number = Date.now()): number {
+  return Math.max(0, Math.floor((ahora - new Date(iso).getTime()) / 86_400_000));
 }

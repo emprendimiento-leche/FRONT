@@ -7,12 +7,10 @@ import {
   RouterProvider,
 } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { AppShell } from './AppShell';
 
 describe('<AppShell>', () => {
-  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} });
-
   it('ofrece un enlace "Saltar al contenido" que apunta al contenido principal', async () => {
     const root = createRootRoute({
       component: () => (

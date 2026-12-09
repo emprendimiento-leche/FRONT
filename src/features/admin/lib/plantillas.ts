@@ -14,6 +14,7 @@ export const PLANTILLA_TITULO: Record<ClavePlantilla, string> = {
 export const PLACEHOLDER_LABEL: Record<Placeholder, string> = {
   cliente: 'Nombre del cliente',
   pedido: 'Número de pedido',
+  pedidos: 'Pedidos (tu pedido #1 / tus pedidos #1 y #2)',
   negocio: 'Nombre del negocio',
   total: 'Total',
   saldo: 'Saldo pendiente',
@@ -26,6 +27,7 @@ export const PLACEHOLDER_LABEL: Record<Placeholder, string> = {
 export const VALORES_EJEMPLO = {
   cliente: 'María Pérez',
   pedido: 123,
+  pedidos: 'tu pedido #123',
   total: 'S/ 56.00',
   saldo: 'S/ 20.00',
   resumen: '2 L Leche fresca · 1 u Queso',

@@ -1,4 +1,4 @@
-import { MapPin, Pencil, Phone, Plus, Power, PowerOff } from 'lucide-react';
+import { MapPin, Pencil, Plus, Power, PowerOff } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SoloRol } from '@/features/auth/components/SoloRol';
 import { Buscador } from '@/shared/components/Buscador';
@@ -15,8 +15,10 @@ import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
 import { DropdownMenuItem } from '@/shared/ui/dropdown-menu';
 import type { ClienteResumen } from '../api/clientes';
+import { normalizarBusqueda } from '../busqueda';
 import { useActualizarCliente, useClientes } from '../hooks/useClientes';
 import { ClienteForm } from './ClienteForm';
+import { ContactoCliente } from './ContactoCliente';
 import { DireccionesCliente } from './DireccionesCliente';
 import { SaldoBadge } from './SaldoBadge';
 
@@ -85,7 +87,7 @@ export function ClientesPage() {
   const [formulario, setFormulario] = useState<ClienteResumen | 'nuevo' | null>(null);
   const [detalle, setDetalle] = useState<ClienteResumen | null>(null);
 
-  const q = useDebouncedValue(busqueda.trim(), 300);
+  const q = normalizarBusqueda(useDebouncedValue(busqueda.trim(), 300));
   const query = useClientes({
     ...(q ? { q } : {}),
     ...(estado ? { activo: estado === 'activos' } : {}),
@@ -110,7 +112,7 @@ export function ClientesPage() {
         <Buscador
           value={busqueda}
           onChange={setBusqueda}
-          placeholder="Buscar por nombre, teléfono o documento"
+          placeholder="Nombre, teléfono o DNI/RUC"
         />
         <FiltroSelect
           label="Filtrar por estado"
@@ -167,7 +169,13 @@ export function ClientesPage() {
                     <td className="px-3 py-2 font-mono text-xs whitespace-nowrap">
                       {c.documento ? `${c.documentoTipo} ${c.documento}` : '—'}
                     </td>
-                    <td className="px-3 py-2 whitespace-nowrap">{c.telefono ?? '—'}</td>
+                    <td className="px-3 py-2">
+                      {c.telefono ? (
+                        <ContactoCliente nombre={c.nombre} telefono={c.telefono} />
+                      ) : (
+                        '—'
+                      )}
+                    </td>
                     <td className="px-3 py-2">{direccionDe(c) || '—'}</td>
                     <td className="px-3 py-2">
                       <span className="flex flex-wrap items-center gap-1.5">
@@ -203,14 +211,7 @@ export function ClientesPage() {
                         <SaldoBadge saldo={c.saldo} />
                       </div>
                     </div>
-                    {c.telefono && (
-                      <a
-                        href={`tel:${c.telefono}`}
-                        className="flex min-h-11 items-center gap-2 text-sm text-primary underline"
-                      >
-                        <Phone className="size-4" aria-hidden /> {c.telefono}
-                      </a>
-                    )}
+                    <ContactoCliente nombre={c.nombre} telefono={c.telefono} />
                     {direccionDe(c) && (
                       <p className="flex items-start gap-2 text-sm text-muted-foreground">
                         <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden /> {direccionDe(c)}

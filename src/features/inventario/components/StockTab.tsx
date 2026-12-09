@@ -25,6 +25,10 @@ export function StockTab() {
         </SoloRol>
       </div>
 
+      <p className="mb-4 text-sm text-muted-foreground">
+        Disponible = físico − reservado en pedidos − vencido.
+      </p>
+
       {query.isPending ? (
         <ListaSkeleton />
       ) : query.isError ? (

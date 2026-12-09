@@ -30,7 +30,7 @@ import { Label } from '@/shared/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Textarea } from '@/shared/ui/textarea';
 import type { PedidoDetalle } from '../api/pedidos';
-import { useActualizarPedido, useCrearPedido } from '../hooks/usePedidos';
+import { useActualizarPedido } from '../hooks/usePedidos';
 import {
   aPayload,
   calcularTotales,
@@ -43,8 +43,8 @@ import {
 } from '../pedidoFormSchema';
 
 type Props = {
-  /** Si se pasa, edita ese pedido (pendiente); si no, crea uno nuevo. */
-  pedido?: PedidoDetalle;
+  /** Pedido (pendiente) que se edita. */
+  pedido: PedidoDetalle;
   onGuardado: (id: number) => void;
   onCancelar: () => void;
 };
@@ -60,21 +60,7 @@ export function PedidoForm(props: Props) {
 
 type ProductoOpcion = ProductoPedido & { nombre: string };
 
-function valoresIniciales(pedido: PedidoDetalle | undefined): PedidoFormValues {
-  if (!pedido) {
-    return {
-      tipoEntrega: 'despacho',
-      cliente: null,
-      direccionSel: '',
-      direccionTexto: '',
-      guardarDireccion: false,
-      costoEnvio: '',
-      fechaCompromiso: '',
-      items: [itemPedidoVacio()],
-      descuento: '',
-      notas: '',
-    };
-  }
+function valoresIniciales(pedido: PedidoDetalle): PedidoFormValues {
   const despacho = pedido.tipoEntrega === 'despacho';
   return {
     tipoEntrega: despacho ? 'despacho' : 'retiro',
@@ -109,8 +95,7 @@ function Formulario({
   onGuardado,
   onCancelar,
 }: Props & { productos: ProductoOpcion[] }) {
-  const crear = useCrearPedido();
-  const actualizar = useActualizarPedido(pedido?.id ?? 0);
+  const actualizar = useActualizarPedido(pedido.id);
   const hoy = hoyLima();
   const schema = useMemo(() => crearPedidoFormSchema(productos, hoy), [productos, hoy]);
   const stock = useStock();
@@ -140,12 +125,8 @@ function Formulario({
     [stock.data],
   );
 
-  const guardando = crear.isPending || actualizar.isPending;
   const onSubmit = handleSubmit(async (values) => {
-    const payload = aPayload(values, productos);
-    const guardado = pedido
-      ? await actualizar.mutateAsync(payload)
-      : await crear.mutateAsync(payload);
+    const guardado = await actualizar.mutateAsync(aPayload(values, productos));
     onGuardado(guardado.id);
   });
 
@@ -376,9 +357,7 @@ function Formulario({
             <Button type="button" variant="outline" onClick={onCancelar}>
               Cancelar
             </Button>
-            <SubmitButton pendiente={guardando}>
-              {pedido ? 'Guardar cambios' : 'Registrar pedido'}
-            </SubmitButton>
+            <SubmitButton pendiente={actualizar.isPending}>Guardar cambios</SubmitButton>
           </div>
         </div>
       </BarraFija>

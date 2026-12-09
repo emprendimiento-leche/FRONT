@@ -42,11 +42,12 @@ describe('<ModuleNav>', () => {
 });
 
 describe('<ModuleNav> en móvil', () => {
-  it('muestra todas las pestañas, en grilla de 3 columnas y sin scroll oculto', async () => {
+  it('muestra todas las pestañas en una sola fila con scroll horizontal y sin saltos de línea', async () => {
     await renderEn('/m/a');
     const nav = screen.getByRole('navigation', { name: 'Secciones de Mod' });
-    expect(nav.className).toContain('grid-cols-3');
-    expect(nav.className).not.toContain('overflow-x-auto');
+    expect(nav.className).toContain('overflow-x-auto');
+    expect(nav.className).not.toContain('flex-wrap');
+    expect(screen.getByRole('link', { name: 'Alfa' }).className).toContain('whitespace-nowrap');
     expect(
       within(nav)
         .getAllByRole('link')

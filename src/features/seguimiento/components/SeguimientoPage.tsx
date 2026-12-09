@@ -1,7 +1,7 @@
 import type { EstadoPedido } from '@leche/back/contract';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
-import { Check, Phone } from 'lucide-react';
+import { Check, Phone, XCircle } from 'lucide-react';
 import { ApiError } from '@/shared/api/client';
 import { qk } from '@/shared/api/keys';
 import { formatFecha, formatFechaNegocio } from '@/shared/lib/dates';
@@ -69,11 +69,18 @@ export function SeguimientoPage() {
   );
 }
 
+const TITULO_TERMINAL: Partial<Record<EstadoPedido, string>> = {
+  entregado: '¡Entregado!',
+  retirado: '¡Retirado!',
+};
+
 function Contenido({ s }: { s: Seguimiento }) {
   const estado = s.estado as EstadoPedido;
   const cancelado = estado === 'cancelado';
   const pasos = pasosDe(s.tipo);
   const actual = pasos.indexOf(estado);
+  // En el último paso no queda nada por hacer: se muestra como cumplido, no como "en curso".
+  const terminal = actual === pasos.length - 1;
   const fechaDe = new Map(s.eventos.map((e) => [e.estado, e.fecha]));
   const telefono = s.negocio.telefono;
 
@@ -87,7 +94,7 @@ function Contenido({ s }: { s: Seguimiento }) {
             cancelado ? 'text-destructive' : 'text-foreground',
           )}
         >
-          {PASO_LABEL[estado]}
+          {terminal ? TITULO_TERMINAL[estado] : PASO_LABEL[estado]}
         </h1>
         {s.fechaCompromiso && !cancelado && (
           <p className="mt-1 text-sm text-muted-foreground">
@@ -97,14 +104,18 @@ function Contenido({ s }: { s: Seguimiento }) {
       </section>
 
       {cancelado ? (
-        <p role="status" className="rounded-lg border border-destructive/40 bg-card p-4 text-sm">
+        <p
+          role="status"
+          className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-card p-4 text-sm"
+        >
+          <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden />
           Este pedido fue cancelado. Si tienes dudas, comunícate con el negocio.
         </p>
       ) : (
         <ol aria-label="Avance del pedido" className="rounded-xl border bg-card p-5 shadow-xs">
           {pasos.map((p, i) => {
-            const hecho = i < actual;
-            const ahora = i === actual;
+            const hecho = i < actual || (terminal && i === actual);
+            const ahora = i === actual && !terminal;
             const fecha = fechaDe.get(p);
             return (
               <li

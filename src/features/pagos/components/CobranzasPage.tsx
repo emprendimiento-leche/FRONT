@@ -1,4 +1,4 @@
-import { ESTADO_LABEL, type EstadoPedido } from '@leche/back/contract';
+import { ESTADO_LABEL, type EstadoPedido, listaPedidos } from '@leche/back/contract';
 import { Link } from '@tanstack/react-router';
 import { ChevronDown, Phone } from 'lucide-react';
 import { useId, useState } from 'react';
@@ -6,12 +6,15 @@ import { BotonWhatsApp } from '@/features/whatsapp/components/BotonWhatsApp';
 import type { PedidoWhatsApp } from '@/features/whatsapp/lib/mensaje';
 import { EstadoError, EstadoVacio, ListaSkeleton } from '@/shared/components/Estados';
 import { PageHeader } from '@/shared/components/PageHeader';
-import { antiguedad, formatFecha } from '@/shared/lib/dates';
+import { antiguedad, diasDesde, formatFecha } from '@/shared/lib/dates';
 import { formatSoles } from '@/shared/lib/money';
 import { cn } from '@/shared/lib/utils';
 import { Card, CardContent } from '@/shared/ui/card';
 import type { GrupoCobranza } from '../api/pagos';
 import { useCobranzas } from '../hooks/usePagos';
+
+/** Desde cuántos días un saldo se marca como atrasado. */
+const DIAS_ATRASO = 15;
 
 export function CobranzasPage() {
   const query = useCobranzas();
@@ -59,9 +62,10 @@ export function CobranzasPage() {
 function Grupo({ grupo: g }: { grupo: GrupoCobranza }) {
   const [abierto, setAbierto] = useState(false);
   const panelId = useId();
-  // Un solo mensaje por cliente con el saldo total; `{pedido}` lista todos los pedidos.
+  // Un solo mensaje por cliente con el saldo total; `{pedidos}` redacta la lista ("tus pedidos #1 y #2").
   const aviso: PedidoWhatsApp = {
-    numero: g.pedidos.map((p) => p.id).join(', #'),
+    numero: g.pedidos[0]?.id ?? '',
+    pedidos: listaPedidos(g.pedidos.map((p) => p.id)),
     clienteNombre: g.nombre,
     clienteTelefono: g.telefono,
     resumen: '',
@@ -109,30 +113,41 @@ function Grupo({ grupo: g }: { grupo: GrupoCobranza }) {
       </div>
       <div id={panelId} hidden={!abierto} className="border-t">
         <ul className="divide-y">
-          {g.pedidos.map((p) => (
-            <li key={p.id}>
-              <Link
-                to="/ventas/pedidos/$id"
-                params={{ id: String(p.id) }}
-                className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 text-sm outline-none hover:bg-accent focus-visible:bg-accent"
-              >
-                <span className="min-w-0">
-                  <span className="block font-semibold text-primary underline">
-                    #{p.id} <span className="sr-only">Ver pedido y cobrar</span>
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {formatFecha(p.fecha)} · {ESTADO_LABEL[p.estado as EstadoPedido] ?? p.estado}
-                  </span>
-                </span>
-                <span className="text-right tabular-nums">
-                  <span className="block font-semibold">{formatSoles(p.saldo)}</span>
-                  <span className="block text-xs text-muted-foreground">
-                    de {formatSoles(p.total)}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
+          {[...g.pedidos]
+            .sort((a, b) => a.fecha.localeCompare(b.fecha))
+            .map((p) => {
+              const atrasado = diasDesde(p.fecha) > DIAS_ATRASO;
+              return (
+                <li key={p.id}>
+                  <Link
+                    to="/ventas/pedidos/$id"
+                    params={{ id: String(p.id) }}
+                    className="flex min-h-14 items-center justify-between gap-3 px-4 py-2 text-sm outline-none hover:bg-accent focus-visible:bg-accent"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-primary underline">
+                        #{p.id} <span className="sr-only">Ver pedido y cobrar</span>
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        {formatFecha(p.fecha)} ·{' '}
+                        {ESTADO_LABEL[p.estado as EstadoPedido] ?? p.estado}
+                        {' · '}
+                        <span className={cn(atrasado && 'font-semibold text-destructive')}>
+                          {atrasado && <span className="sr-only">Atrasado: </span>}
+                          {antiguedad(p.fecha)}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="text-right tabular-nums">
+                      <span className="block font-semibold">{formatSoles(p.saldo)}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        de {formatSoles(p.total)}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
         </ul>
       </div>
     </Card>

@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { NuevoPedidoPage } from '@/features/pedidos/components/NuevoPedidoPage';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/ventas/pedidos/nuevo')({ component: NuevoPedidoPage });
+// Ruta antigua (Nuevo pedido): se conserva para no romper marcadores.
+export const Route = createFileRoute('/ventas/pedidos/nuevo')({
+  beforeLoad: () => {
+    throw redirect({ to: '/ventas/nueva', search: { entrega: 'retiro' }, replace: true });
+  },
+});

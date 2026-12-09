@@ -110,8 +110,8 @@ export function TableroPage() {
           </Button>
           <SoloRol roles={['admin', 'ventas']}>
             <Button asChild>
-              <Link to="/ventas/pedidos/nuevo">
-                <Plus aria-hidden /> Nuevo pedido
+              <Link to="/ventas/nueva">
+                <Plus aria-hidden /> Nueva venta
               </Link>
             </Button>
           </SoloRol>

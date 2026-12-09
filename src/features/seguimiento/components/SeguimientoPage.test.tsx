@@ -74,4 +74,28 @@ describe('<SeguimientoPage>', () => {
       await screen.findByText('No encontramos este pedido. Revisa el enlace o consulta al negocio'),
     ).toBeTruthy();
   });
+
+  it('un pedido entregado marca el último paso como cumplido, sin "Estamos aquí"', async () => {
+    mockFetch(200, { ...respuesta, estado: 'entregado', saldo: 0 });
+    await renderPagina();
+    expect(await screen.findByRole('heading', { name: '¡Entregado!' })).toBeTruthy();
+    expect(screen.queryByText('Estamos aquí')).toBeNull();
+    expect(screen.queryByRole('listitem', { current: 'step' })).toBeNull();
+    const ultimo = screen.getAllByRole('listitem').at(-1);
+    expect(ultimo?.textContent).toContain('(listo)');
+  });
+
+  it('un pedido retirado dice "¡Retirado!"', async () => {
+    mockFetch(200, { ...respuesta, tipo: 'retiro', estado: 'retirado', saldo: 0 });
+    await renderPagina();
+    expect(await screen.findByRole('heading', { name: '¡Retirado!' })).toBeTruthy();
+  });
+
+  it('un pedido cancelado muestra un aviso claro y no la línea de avance', async () => {
+    mockFetch(200, { ...respuesta, estado: 'cancelado' });
+    await renderPagina();
+    expect(await screen.findByRole('heading', { name: 'Cancelado' })).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('fue cancelado');
+    expect(screen.queryByLabelText('Avance del pedido')).toBeNull();
+  });
 });

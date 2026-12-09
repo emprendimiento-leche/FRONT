@@ -16,6 +16,7 @@ import {
   fetchCliente,
   fetchClientes,
 } from '../api/clientes';
+import { normalizarBusqueda } from '../busqueda';
 
 export const useClientes = (filtros: ClienteFiltros) =>
   useInfiniteQuery({
@@ -26,12 +27,14 @@ export const useClientes = (filtros: ClienteFiltros) =>
   });
 
 /** Búsqueda corta para el combobox del pedido. */
-export const useBuscarClientes = (q: string) =>
-  useQuery({
+export function useBuscarClientes(texto: string) {
+  const q = normalizarBusqueda(texto);
+  return useQuery({
     queryKey: qk.clientesLista({ q, activo: true, corto: true }),
     queryFn: () => fetchClientes({ ...(q ? { q } : {}), activo: true }, undefined, 8),
     staleTime: 30_000,
   });
+}
 
 export const useCliente = (id: number | null) =>
   useQuery({

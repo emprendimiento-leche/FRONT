@@ -1,5 +1,6 @@
 import {
   type ClavePlantilla,
+  listaPedidos,
   PLANTILLAS_WHATSAPP_DEFAULT,
   renderPlantilla,
   urlWhatsApp,
@@ -14,6 +15,8 @@ export type ConfigNegocio = Record<string, string | undefined>;
 export type PedidoWhatsApp = {
   /** Texto que reemplaza a `{pedido}` (el `#` ya viene en la plantilla). */
   numero: string | number;
+  /** Texto que reemplaza a `{pedidos}` ("tu pedido #1" / "tus pedidos #1 y #2"); por defecto, "tu pedido #numero". */
+  pedidos?: string;
   clienteNombre: string | null;
   clienteTelefono: string | null;
   resumen: string;
@@ -40,6 +43,7 @@ export function armarMensaje(
   return renderPlantilla(plantillaEfectiva(clave, config), {
     cliente: pedido.clienteNombre,
     pedido: pedido.numero,
+    pedidos: pedido.pedidos ?? listaPedidos([pedido.numero]),
     negocio: config.nombre_negocio,
     total: formatSoles(pedido.total),
     saldo: formatSoles(pedido.saldo),

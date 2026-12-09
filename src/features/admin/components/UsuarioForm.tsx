@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ROLES, type UsuarioCreate, usuarioCreate } from '@leche/back/contract';
+import { PASSWORD_MIN, ROLES, type UsuarioCreate, usuarioCreate } from '@leche/back/contract';
 import { Controller, useForm } from 'react-hook-form';
 import '@/shared/lib/zod';
 import { Campo } from '@/shared/components/Campo';
@@ -10,6 +10,7 @@ import { Input } from '@/shared/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import type { Usuario } from '../api/admin';
 import { useActualizarUsuario, useCrearUsuario } from '../hooks/useAdmin';
+import { PasswordTemporalCampo } from './PasswordTemporalCampo';
 
 export function UsuarioForm({
   usuario,
@@ -25,12 +26,13 @@ export function UsuarioForm({
   const actualizar = useActualizarUsuario();
   const editando = usuario !== undefined;
   const { register, handleSubmit, control, formState } = useForm<UsuarioCreate>({
-    // En edición el correo no se muestra, pero su valor por defecto (el del usuario) ya es válido.
+    // En edición el correo y la contraseña no se muestran; sus valores por defecto ya son válidos.
     resolver: zodResolver(usuarioCreate),
     defaultValues: {
       email: usuario?.email ?? '',
       nombre: usuario?.nombre ?? '',
       rol: usuario?.rol ?? 'ventas',
+      passwordTemporal: editando ? 'x'.repeat(PASSWORD_MIN) : '',
     },
   });
   const { errors } = formState;
@@ -84,6 +86,20 @@ export function UsuarioForm({
           )}
         />
       </Campo>
+      {!editando && (
+        <Controller
+          control={control}
+          name="passwordTemporal"
+          render={({ field }) => (
+            <PasswordTemporalCampo
+              id="usr-password"
+              value={field.value}
+              onChange={field.onChange}
+              error={errors.passwordTemporal?.message}
+            />
+          )}
+        />
+      )}
       {esYo && <p className="text-sm text-muted-foreground">No puedes cambiar tu propio rol.</p>}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onDone}>

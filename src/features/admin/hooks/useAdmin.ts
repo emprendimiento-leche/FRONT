@@ -9,6 +9,7 @@ import {
   fetchAuditoria,
   fetchUsuarios,
   guardarConfiguracion,
+  restablecerPassword,
 } from '../api/admin';
 
 export const useUsuarios = () => useQuery({ queryKey: qk.usuarios, queryFn: fetchUsuarios });
@@ -38,6 +39,20 @@ export function useActualizarUsuario() {
         qc.invalidateQueries({ queryKey: ['auditoria'] }),
       ]);
       toast.success(mensaje ?? 'Usuario actualizado');
+    },
+  });
+}
+
+export function useRestablecerPassword() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, passwordTemporal }: { id: number; passwordTemporal: string }) =>
+      restablecerPassword(id, { passwordTemporal }),
+    onSuccess: async () => {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: qk.usuarios }),
+        qc.invalidateQueries({ queryKey: ['auditoria'] }),
+      ]);
     },
   });
 }
