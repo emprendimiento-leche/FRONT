@@ -3,9 +3,9 @@ import { DEV_USER_KEY } from '@/shared/api/client';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 
 const USUARIOS = [
-  { email: 'admin@leche.local', label: 'Administrador' },
-  { email: 'ventas@leche.local', label: 'Ventas' },
-  { email: 'bodega@leche.local', label: 'Bodega' },
+  { email: 'admin@leche.local', label: 'Administrador', corto: 'Admin' },
+  { email: 'ventas@leche.local', label: 'Ventas', corto: 'Ventas' },
+  { email: 'bodega@leche.local', label: 'Bodega', corto: 'Bodega' },
 ];
 
 /** Solo en desarrollo: actuar como otro usuario (cabecera X-Dev-User). */
@@ -23,13 +23,14 @@ export function DevUserSwitcher() {
           void qc.resetQueries();
         }}
       >
-        <SelectTrigger aria-label="Ver como" className="w-32 sm:w-36">
+        <SelectTrigger aria-label="Ver como" className="w-28 sm:w-40">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           {USUARIOS.map((u) => (
             <SelectItem key={u.email} value={u.email}>
-              {u.label}
+              <span className="sm:hidden">{u.corto}</span>
+              <span className="hidden sm:inline">{u.label}</span>
             </SelectItem>
           ))}
         </SelectContent>

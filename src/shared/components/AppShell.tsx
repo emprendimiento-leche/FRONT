@@ -7,6 +7,7 @@ import {
   type LucideIcon,
   Menu,
   Package,
+  Receipt,
   Settings,
   Tags,
   Truck,
@@ -22,7 +23,11 @@ import { Skeleton } from '@/shared/ui/skeleton';
 import { DevUserSwitcher } from './DevUserSwitcher';
 
 type Item =
-  | { label: string; icon: LucideIcon; to: '/' | '/productos' | '/categorias' | '/proveedores' }
+  | {
+      label: string;
+      icon: LucideIcon;
+      to: '/' | '/productos' | '/categorias' | '/proveedores' | '/compras' | '/inventario';
+    }
   | { label: string; icon: LucideIcon; to?: undefined };
 
 const ITEMS: Item[] = [
@@ -31,7 +36,8 @@ const ITEMS: Item[] = [
   { label: 'Productos', icon: Package, to: '/productos' },
   { label: 'Categorías', icon: Tags, to: '/categorias' },
   { label: 'Proveedores', icon: Truck, to: '/proveedores' },
-  { label: 'Inventario', icon: Boxes },
+  { label: 'Compras', icon: Receipt, to: '/compras' },
+  { label: 'Inventario', icon: Boxes, to: '/inventario' },
   { label: 'Reportes', icon: BarChart3 },
   { label: 'Administración', icon: Settings },
 ];

@@ -1,11 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { productoCreate, productoUpdate, UNIDADES } from '@leche/back/contract';
-import { Controller, type Resolver, useForm } from 'react-hook-form';
+import { parseCantidad, UNIDAD_INFO, UNIDADES, type Unidad } from '@leche/back/contract';
+import { Controller, type Resolver, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { useCategorias } from '@/features/categorias/hooks/useCategorias';
 import '@/shared/lib/zod';
+import { Campo } from '@/shared/components/Campo';
+import { cantidadATexto } from '@/shared/lib/cantidad';
 import { esSolesValido, solesToCentimos } from '@/shared/lib/money';
-import { UNIDAD_LABEL } from '@/shared/lib/roles';
 import { Button } from '@/shared/ui/button';
 import { Checkbox } from '@/shared/ui/checkbox';
 import { Input } from '@/shared/ui/input';
@@ -14,12 +15,54 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { Producto } from '../api/productos';
 import { useActualizarProducto, useCrearProducto } from '../hooks/useProductos';
 
-/** El precio se captura en soles como texto y se convierte a céntimos al enviar. */
-export const productoFormSchema = productoCreate.omit({ precioVenta: true }).extend({
-  precio: z
+const CERO = /^0*(?:[.,]0*)?$/;
+
+/** Stock mínimo en texto (unidad del producto) -> milésimas. Vacío o 0 -> 0; inválido -> null. */
+export function stockMinimoAMilesimas(texto: string, unidad: Unidad): number | null {
+  const t = texto.trim();
+  return CERO.test(t) ? 0 : parseCantidad(t, unidad);
+}
+
+/** Precio (soles) y stock mínimo (en la unidad del producto) se capturan como texto. */
+// (productoCreate lleva refinamientos y no admite .omit; la API vuelve a validar todo.)
+const texto = (max: number) => z.string().trim().min(1, 'Requerido').max(max);
+const camposTexto = z.object({
+  sku: texto(50),
+  codigoBarras: z
     .string()
-    .refine(esSolesValido, 'Ingresa un monto en soles válido, con máximo 2 decimales'),
+    .trim()
+    .max(50)
+    .transform((v) => (v === '' ? null : v))
+    .nullish(),
+  nombre: texto(200),
+  categoriaId: z.number().int().positive().nullish(),
+  unidad: z.enum(UNIDADES),
+  perecible: z.boolean(),
+  stockMinimo: z.string(),
 });
+
+function validarStock(v: { stockMinimo: string; unidad: Unidad }, ctx: z.RefinementCtx) {
+  if (stockMinimoAMilesimas(v.stockMinimo, v.unidad) === null) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['stockMinimo'],
+      message: UNIDAD_INFO[v.unidad].permiteFraccion
+        ? 'Ingresa una cantidad válida, con máximo 3 decimales'
+        : 'Esta unidad solo admite cantidades enteras',
+    });
+  }
+}
+
+export const productoFormSchema = camposTexto
+  .extend({
+    precio: z
+      .string()
+      .refine(esSolesValido, 'Ingresa un monto en soles válido, con máximo 2 decimales'),
+  })
+  .superRefine(validarStock);
+const productoEditSchema = camposTexto
+  .extend({ precio: z.string().optional() })
+  .superRefine(validarStock);
 export type ProductoFormValues = z.input<typeof productoFormSchema>;
 
 const SIN_CATEGORIA = '__ninguna__';
@@ -33,9 +76,9 @@ export function ProductoForm({ producto, onDone }: Props) {
   const { data: categorias } = useCategorias();
 
   const form = useForm<ProductoFormValues>({
-    // En edición se valida con productoUpdate (no incluye precio); el precio cambia aparte.
+    // En edición no hay precio: se cambia aparte, para conservar el historial.
     resolver: editando
-      ? (zodResolver(productoUpdate) as unknown as Resolver<ProductoFormValues>)
+      ? (zodResolver(productoEditSchema) as unknown as Resolver<ProductoFormValues>)
       : zodResolver(productoFormSchema),
     defaultValues: {
       sku: producto?.sku ?? '',
@@ -43,20 +86,22 @@ export function ProductoForm({ producto, onDone }: Props) {
       nombre: producto?.nombre ?? '',
       categoriaId: producto?.categoriaId ?? null,
       unidad: producto?.unidad ?? 'unidad',
-      stockMinimo: producto?.stockMinimo ?? 0,
+      stockMinimo: producto ? cantidadATexto(producto.stockMinimo) : '0',
       perecible: producto?.perecible ?? true,
       precio: '',
     },
   });
   const { register, control, handleSubmit, formState } = form;
   const { errors } = formState;
+  const unidad = useWatch({ control, name: 'unidad' });
 
   const onSubmit = handleSubmit(async (values) => {
-    const { precio, ...campos } = values;
+    const { precio, stockMinimo: texto, ...campos } = values;
+    const stockMinimo = stockMinimoAMilesimas(texto, campos.unidad ?? 'unidad') ?? 0;
     if (producto) {
-      await actualizar.mutateAsync({ id: producto.id, cambios: campos });
+      await actualizar.mutateAsync({ id: producto.id, cambios: { ...campos, stockMinimo } });
     } else {
-      await crear.mutateAsync({ ...campos, precioVenta: solesToCentimos(precio) });
+      await crear.mutateAsync({ ...campos, stockMinimo, precioVenta: solesToCentimos(precio) });
     }
     onDone();
   });
@@ -117,7 +162,7 @@ export function ProductoForm({ producto, onDone }: Props) {
                 <SelectContent>
                   {UNIDADES.map((u) => (
                     <SelectItem key={u} value={u}>
-                      {UNIDAD_LABEL[u]}
+                      {UNIDAD_INFO[u].label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -139,17 +184,16 @@ export function ProductoForm({ producto, onDone }: Props) {
             />
           </Campo>
         )}
-        <Campo id="stockMinimo" label="Stock mínimo" error={errors.stockMinimo?.message}>
+        <Campo
+          id="stockMinimo"
+          label={`Stock mínimo (${UNIDAD_INFO[unidad ?? 'unidad'].abrev})`}
+          error={errors.stockMinimo?.message}
+        >
           <Input
             id="stockMinimo"
-            type="number"
-            inputMode="numeric"
-            min={0}
-            step={1}
+            inputMode={UNIDAD_INFO[unidad ?? 'unidad'].permiteFraccion ? 'decimal' : 'numeric'}
             aria-invalid={!!errors.stockMinimo}
-            {...register('stockMinimo', {
-              setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)),
-            })}
+            {...register('stockMinimo')}
           />
         </Campo>
       </div>
@@ -184,29 +228,5 @@ export function ProductoForm({ producto, onDone }: Props) {
         </Button>
       </div>
     </form>
-  );
-}
-
-function Campo({
-  id,
-  label,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  error: string | undefined;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      {children}
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-    </div>
   );
 }

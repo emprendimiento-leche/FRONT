@@ -18,6 +18,14 @@ export const fetchProductos = (f: ProductoFiltros, cursor?: number) =>
     }),
   );
 
+/** Hasta 100 productos para selectores: solo activos, o todos (p. ej. kardex de un inactivo). */
+export const fetchProductosSelector = (soloActivos: boolean) =>
+  unwrap(
+    client.api.v1.productos.$get({
+      query: { limit: '100', ...(soloActivos ? { activo: 'true' as const } : {}) },
+    }),
+  ).then((r) => r.items);
+
 export const crearProducto = (json: ProductoCreate) =>
   unwrap(client.api.v1.productos.$post({ json }));
 

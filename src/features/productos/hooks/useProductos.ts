@@ -8,6 +8,7 @@ import {
   crearProducto,
   fetchPrecios,
   fetchProductos,
+  fetchProductosSelector,
   type ProductoFiltros,
 } from '../api/productos';
 
@@ -17,6 +18,20 @@ export const useProductos = (filtros: ProductoFiltros) =>
     queryFn: ({ pageParam }) => fetchProductos(filtros, pageParam),
     initialPageParam: undefined as number | undefined,
     getNextPageParam: (ultima) => ultima.nextCursor ?? undefined,
+  });
+
+export const useProductosActivos = () =>
+  useQuery({
+    queryKey: qk.productosActivos,
+    queryFn: () => fetchProductosSelector(true),
+    staleTime: 60_000,
+  });
+
+export const useProductosTodos = () =>
+  useQuery({
+    queryKey: qk.productosTodos,
+    queryFn: () => fetchProductosSelector(false),
+    staleTime: 60_000,
   });
 
 export const usePrecios = (id: number, enabled: boolean) =>

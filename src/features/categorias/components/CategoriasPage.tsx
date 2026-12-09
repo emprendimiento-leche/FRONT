@@ -1,6 +1,7 @@
-import { Pencil, Plus, Power, PowerOff } from 'lucide-react';
+import { Pencil, Plus, Power } from 'lucide-react';
 import { useState } from 'react';
 import { SoloRol } from '@/features/auth/components/SoloRol';
+import { ConfirmarDesactivacion } from '@/shared/components/ConfirmarDesactivacion';
 import { EstadoBadge } from '@/shared/components/EstadoBadge';
 import { EstadoError, EstadoVacio, ListaSkeleton } from '@/shared/components/Estados';
 import { PageHeader } from '@/shared/components/PageHeader';
@@ -47,21 +48,35 @@ export function CategoriasPage() {
                   <Button variant="ghost" size="sm" onClick={() => setFormulario(c)}>
                     <Pencil aria-hidden /> Renombrar
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={actualizar.isPending}
-                    onClick={() =>
-                      actualizar.mutate({
-                        id: c.id,
-                        cambios: { activo: !c.activo },
-                        mensaje: c.activo ? 'Categoría desactivada' : 'Categoría activada',
-                      })
-                    }
-                  >
-                    {c.activo ? <PowerOff aria-hidden /> : <Power aria-hidden />}
-                    {c.activo ? 'Desactivar' : 'Activar'}
-                  </Button>
+                  {c.activo ? (
+                    <ConfirmarDesactivacion
+                      entidad="la categoría"
+                      nombre={c.nombre}
+                      disabled={actualizar.isPending}
+                      onConfirm={() =>
+                        actualizar.mutate({
+                          id: c.id,
+                          cambios: { activo: false },
+                          mensaje: 'Categoría desactivada',
+                        })
+                      }
+                    />
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={actualizar.isPending}
+                      onClick={() =>
+                        actualizar.mutate({
+                          id: c.id,
+                          cambios: { activo: true },
+                          mensaje: 'Categoría activada',
+                        })
+                      }
+                    >
+                      <Power aria-hidden /> Activar
+                    </Button>
+                  )}
                 </div>
               </SoloRol>
             </li>

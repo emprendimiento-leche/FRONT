@@ -17,6 +17,14 @@ export const fetchProveedores = (f: ProveedorFiltros, cursor?: number) =>
     }),
   );
 
+/** Hasta 100 proveedores para selectores: solo activos, o todos (p. ej. filtros de historial). */
+export const fetchProveedoresSelector = (soloActivos: boolean) =>
+  unwrap(
+    client.api.v1.proveedores.$get({
+      query: { limit: '100', ...(soloActivos ? { activo: 'true' as const } : {}) },
+    }),
+  ).then((r) => r.items);
+
 export const crearProveedor = (json: ProveedorInput) =>
   unwrap(client.api.v1.proveedores.$post({ json }));
 

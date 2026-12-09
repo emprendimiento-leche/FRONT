@@ -1,8 +1,9 @@
-import { Mail, Pencil, Phone, Plus, Power, PowerOff } from 'lucide-react';
+import { Mail, Pencil, Phone, Plus, Power } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { SoloRol } from '@/features/auth/components/SoloRol';
 import { Buscador } from '@/shared/components/Buscador';
 import { CargarMas } from '@/shared/components/CargarMas';
+import { ConfirmarDesactivacion } from '@/shared/components/ConfirmarDesactivacion';
 import { EstadoBadge } from '@/shared/components/EstadoBadge';
 import { EstadoError, EstadoVacio, ListaSkeleton } from '@/shared/components/Estados';
 import { FiltroSelect } from '@/shared/components/FiltroSelect';
@@ -23,21 +24,35 @@ function Acciones({ p, onEditar }: { p: Proveedor; onEditar: (p: Proveedor) => v
         <Button variant="ghost" size="sm" onClick={() => onEditar(p)}>
           <Pencil aria-hidden /> Editar
         </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={actualizar.isPending}
-          onClick={() =>
-            actualizar.mutate({
-              id: p.id,
-              cambios: { activo: !p.activo },
-              mensaje: p.activo ? 'Proveedor desactivado' : 'Proveedor activado',
-            })
-          }
-        >
-          {p.activo ? <PowerOff aria-hidden /> : <Power aria-hidden />}
-          {p.activo ? 'Desactivar' : 'Activar'}
-        </Button>
+        {p.activo ? (
+          <ConfirmarDesactivacion
+            entidad="el proveedor"
+            nombre={p.nombre}
+            disabled={actualizar.isPending}
+            onConfirm={() =>
+              actualizar.mutate({
+                id: p.id,
+                cambios: { activo: false },
+                mensaje: 'Proveedor desactivado',
+              })
+            }
+          />
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={actualizar.isPending}
+            onClick={() =>
+              actualizar.mutate({
+                id: p.id,
+                cambios: { activo: true },
+                mensaje: 'Proveedor activado',
+              })
+            }
+          >
+            <Power aria-hidden /> Activar
+          </Button>
+        )}
       </div>
     </SoloRol>
   );

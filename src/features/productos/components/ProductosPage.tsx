@@ -1,3 +1,4 @@
+import { formatCantidad, UNIDAD_INFO } from '@leche/back/contract';
 import {
   createColumnHelper,
   flexRender,
@@ -17,7 +18,6 @@ import { PageHeader } from '@/shared/components/PageHeader';
 import { ResponsiveModal } from '@/shared/components/ResponsiveModal';
 import { useDebouncedValue } from '@/shared/lib/debounce';
 import { formatSoles } from '@/shared/lib/money';
-import { UNIDAD_LABEL } from '@/shared/lib/roles';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
 import type { Producto } from '../api/productos';
@@ -31,7 +31,7 @@ const col = createColumnHelper<Producto>();
 export function ProductosPage() {
   const [busqueda, setBusqueda] = useState('');
   const [categoriaId, setCategoriaId] = useState<string | undefined>();
-  const [estado, setEstado] = useState<string | undefined>();
+  const [estado, setEstado] = useState<string | undefined>('activos');
   const [formulario, setFormulario] = useState<Producto | 'nuevo' | null>(null);
   const [precioDe, setPrecioDe] = useState<Producto | null>(null);
 
@@ -56,7 +56,15 @@ export function ProductosPage() {
         cell: (c) => <span className="font-medium">{c.getValue()}</span>,
       }),
       col.accessor('categoriaNombre', { header: 'Categoría', cell: (c) => c.getValue() ?? '—' }),
-      col.accessor('unidad', { header: 'Unidad', cell: (c) => UNIDAD_LABEL[c.getValue()] }),
+      col.accessor('unidad', { header: 'Unidad', cell: (c) => UNIDAD_INFO[c.getValue()].label }),
+      col.accessor('stockMinimo', {
+        header: () => <span className="block text-right">Stock mín.</span>,
+        cell: (c) => (
+          <span className="block text-right tabular-nums">
+            {formatCantidad(c.getValue(), c.row.original.unidad)}
+          </span>
+        ),
+      }),
       col.accessor('precioVenta', {
         header: () => <span className="block text-right">Precio</span>,
         cell: (c) => (
@@ -177,10 +185,13 @@ export function ProductosPage() {
                       <EstadoBadge activo={p.activo} />
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {p.categoriaNombre ?? 'Sin categoría'} · {UNIDAD_LABEL[p.unidad]}
+                      {p.categoriaNombre ?? 'Sin categoría'} · {UNIDAD_INFO[p.unidad].label}
                     </p>
                     <p className="text-lg font-semibold tabular-nums">
                       {formatSoles(p.precioVenta)}
+                      <span className="ml-2 text-sm font-normal text-muted-foreground">
+                        Mín. {formatCantidad(p.stockMinimo, p.unidad)}
+                      </span>
                     </p>
                     <ProductoAcciones
                       producto={p}
