@@ -26,6 +26,7 @@ import { useCobros, useResumen } from '@/features/reportes/hooks/useReportes';
 import { EstadoError } from '@/shared/components/Estados';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { formatFechaNegocio, textoVencimiento } from '@/shared/lib/dates';
+import { NOMBRE_APP } from '@/shared/lib/marca';
 import { formatSoles } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/card';
@@ -48,12 +49,13 @@ export function InicioPage() {
   const { data: config } = useConfig();
   const { data: me } = useMe();
   const negocio = config?.nombre_negocio;
+  const primerNombre = me?.nombre.trim().split(/\s+/)[0];
 
   return (
     <>
       <PageHeader
-        titulo={negocio ? `Bienvenido a ${negocio}` : 'Bienvenido'}
-        descripcion={me ? `Hola, ${me.nombre}. ¿Qué quieres hacer hoy?` : undefined}
+        titulo={primerNombre ? `¡Hola, ${primerNombre}!` : '¡Hola!'}
+        descripcion={`Te damos la bienvenida a ${negocio || NOMBRE_APP}. ¿Qué quieres hacer hoy?`}
       />
       {!me ? (
         <Skeleton className="h-32 w-full" aria-label="Cargando" />

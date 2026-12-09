@@ -3,7 +3,7 @@ import '@/shared/lib/zod';
 import { negocioFormSchema } from './negocioForm';
 
 const base = {
-  nombre_negocio: 'Lácteos del Valle',
+  nombre_negocio: 'OSBYN',
   telefono_negocio: '987654321',
   direccion_negocio: 'Jr. Lima 123',
   dias_por_vencer: '7',

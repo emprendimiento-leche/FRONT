@@ -16,6 +16,7 @@ import {
 import { type ReactNode, useState } from 'react';
 import { useLogout } from '@/features/auth/hooks/useLogout';
 import { useMe } from '@/features/auth/hooks/useMe';
+import { NOMBRE_APP } from '@/shared/lib/marca';
 import { ROL_LABEL } from '@/shared/lib/roles';
 import { cn } from '@/shared/lib/utils';
 import { Badge } from '@/shared/ui/badge';
@@ -93,7 +94,7 @@ function Nav({ onNavigate, esAdmin }: { onNavigate?: () => void; esAdmin: boolea
 
 const Logo = () => (
   <span className="text-lg font-semibold tracking-tight whitespace-nowrap text-primary">
-    Lácteos del Valle
+    {NOMBRE_APP}
   </span>
 );
 
@@ -128,7 +129,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SheetContent side="left" className="w-72 bg-sidebar p-0">
               <div className="flex h-14 items-center border-b px-5">
                 <SheetTitle asChild>
-                  <span className="text-lg font-semibold text-primary">Lácteos del Valle</span>
+                  <span className="text-lg font-semibold text-primary">{NOMBRE_APP}</span>
                 </SheetTitle>
                 <SheetDescription className="sr-only">Menú de navegación</SheetDescription>
               </div>

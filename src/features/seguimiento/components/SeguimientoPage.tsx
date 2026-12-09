@@ -5,6 +5,7 @@ import { Check, Phone, XCircle } from 'lucide-react';
 import { ApiError } from '@/shared/api/client';
 import { qk } from '@/shared/api/keys';
 import { formatFecha, formatFechaNegocio } from '@/shared/lib/dates';
+import { NOMBRE_APP } from '@/shared/lib/marca';
 import { formatSoles } from '@/shared/lib/money';
 import { cn } from '@/shared/lib/utils';
 import { Skeleton } from '@/shared/ui/skeleton';
@@ -32,7 +33,7 @@ export function SeguimientoPage() {
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 p-4 pb-8">
         <header className="pt-2 text-center">
           <p className="text-lg font-semibold tracking-tight text-primary">
-            {query.data?.negocio.nombre || 'Lácteos del Valle'}
+            {query.data?.negocio.nombre || NOMBRE_APP}
           </p>
         </header>
 

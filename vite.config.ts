@@ -17,8 +17,8 @@ export default defineConfig({
       devOptions: { enabled: false },
       includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'Lácteos del Valle — Gestión',
-        short_name: 'Lácteos',
+        name: 'OSBYN — Gestión',
+        short_name: 'OSBYN',
         lang: 'es-PE',
         start_url: '/',
         scope: '/',

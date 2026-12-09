@@ -20,7 +20,7 @@ const respuesta = {
   saldo: 1000,
   resumen: '2 L Leche fresca',
   eventos: [{ estado: 'pendiente', fecha: '2026-12-01T15:00:00.000Z' }],
-  negocio: { nombre: 'Lácteos del Valle', telefono: '999111222' },
+  negocio: { nombre: 'OSBYN', telefono: '999111222' },
 };
 
 function mockFetch(status: number, cuerpo: unknown) {
