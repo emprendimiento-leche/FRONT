@@ -135,7 +135,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Nav esAdmin={me?.rol === 'admin'} onNavigate={() => setMenuAbierto(false)} />
             </SheetContent>
           </Sheet>
-          <span className="min-w-0 shrink md:hidden">
+          <span className="block min-w-0 shrink truncate md:hidden">
             <Logo />
           </span>
 
