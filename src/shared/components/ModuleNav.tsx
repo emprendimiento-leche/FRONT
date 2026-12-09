@@ -10,6 +10,8 @@ export type ModuleNavItem = {
   icon?: LucideIcon;
   /** Para conservar search params entre pestañas (p. ej. `(prev) => prev`). */
   search?: LinkProps['search'];
+  /** Activa solo con la ruta exacta (para una pestaña que es prefijo de otra). */
+  exact?: boolean;
 };
 
 const tabClass =
@@ -37,11 +39,12 @@ export function ModuleNav({ items, label }: { items: ModuleNavItem[]; label: str
         aria-label={label}
         className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-1 rounded-lg bg-muted p-1 sm:flex sm:overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {items.map(({ to, label: texto, icon: Icon, search }) => (
+        {items.map(({ to, label: texto, icon: Icon, search, exact }) => (
           <Link
             key={texto}
             to={to}
             {...(search ? { search } : {})}
+            {...(exact ? { activeOptions: { exact: true } } : {})}
             className={cn(tabClass)}
             activeProps={{
               className: 'bg-background text-foreground shadow-sm',

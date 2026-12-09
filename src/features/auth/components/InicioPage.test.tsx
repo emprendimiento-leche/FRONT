@@ -13,6 +13,7 @@ vi.mock('../hooks/useMe', () => ({
 }));
 // Los bloques de datos no se prueban aquí: solo el encabezado de bienvenida.
 vi.mock('@tanstack/react-router', () => ({ Link: () => null }));
+vi.mock('@/features/compras/hooks/useCompras', () => ({ usePorPedir: () => ({ data: [] }) }));
 vi.mock('@/features/inventario/hooks/useInventario', () => ({
   useLotes: () => ({ isPending: true }),
   useStock: () => ({ isPending: true }),

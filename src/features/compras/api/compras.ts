@@ -25,3 +25,8 @@ export const anularCompra = (id: number, json: CompraAnular) =>
 
 export type CompraResumen = Awaited<ReturnType<typeof fetchCompras>>['items'][number];
 export type CompraDetalle = Awaited<ReturnType<typeof fetchCompra>>;
+
+export const fetchPorPedir = (hasta?: string) =>
+  unwrap(client.api.v1.inventario['por-pedir'].$get({ query: hasta ? { hasta } : {} }));
+
+export type PorPedirItem = Awaited<ReturnType<typeof fetchPorPedir>>[number];

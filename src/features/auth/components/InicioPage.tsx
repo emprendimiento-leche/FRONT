@@ -12,6 +12,7 @@ import { Link } from '@tanstack/react-router';
 import {
   ArrowRight,
   CircleCheck,
+  ClipboardList,
   HandCoins,
   type LucideIcon,
   Receipt,
@@ -20,6 +21,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { usePorPedir } from '@/features/compras/hooks/useCompras';
 import { useLotes, useStock } from '@/features/inventario/hooks/useInventario';
 import { KpiCard } from '@/features/reportes/components/KpiCard';
 import { useCobros, useResumen } from '@/features/reportes/hooks/useReportes';
@@ -80,6 +82,7 @@ function AccesosRapidos({ rol }: { rol: Rol }) {
           </Link>
         </Button>
       ))}
+      <AccesoPorPedir />
       {rol === 'bodega' && (
         <Button
           asChild
@@ -91,6 +94,25 @@ function AccesosRapidos({ rol }: { rol: Rol }) {
         </Button>
       )}
     </nav>
+  );
+}
+
+/** Solo aparece cuando hay productos por comprar para cubrir los pedidos abiertos. */
+function AccesoPorPedir() {
+  const { data } = usePorPedir();
+  const n = data?.filter((f) => f.faltante > 0).length ?? 0;
+  if (n === 0) return null;
+  return (
+    <Button
+      asChild
+      size="lg"
+      variant="outline"
+      className="min-h-12 justify-start sm:justify-center"
+    >
+      <Link to="/compras/por-pedir">
+        <ClipboardList aria-hidden /> Por pedir: {n} {n === 1 ? 'producto' : 'productos'}
+      </Link>
+    </Button>
   );
 }
 

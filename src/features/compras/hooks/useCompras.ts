@@ -8,6 +8,7 @@ import {
   crearCompra,
   fetchCompra,
   fetchCompras,
+  fetchPorPedir,
 } from '../api/compras';
 
 export const useCompras = (filtros: CompraFiltros) =>
@@ -49,3 +50,11 @@ export function useAnularCompra(id: number) {
     },
   });
 }
+
+/** Lo encargado en pedidos abiertos menos el stock; siempre se refresca al volver a la pantalla. */
+export const usePorPedir = (hasta?: string) =>
+  useQuery({
+    queryKey: qk.porPedir(hasta),
+    queryFn: () => fetchPorPedir(hasta),
+    refetchOnMount: 'always',
+  });

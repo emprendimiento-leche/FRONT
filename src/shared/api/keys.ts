@@ -32,6 +32,7 @@ export const qk = {
   reportes: (nombre: string, f: object) => ['reportes', nombre, f] as const,
   inventario: ['inventario'] as const,
   stock: ['inventario', 'stock'] as const,
+  porPedir: (hasta?: string) => ['inventario', 'por-pedir', hasta ?? ''] as const,
   lotes: (f: { estado?: string; productoId?: number }) => ['inventario', 'lotes', f] as const,
   kardex: (productoId: number) => ['inventario', 'kardex', productoId] as const,
 };

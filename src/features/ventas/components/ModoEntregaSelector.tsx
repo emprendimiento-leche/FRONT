@@ -91,7 +91,7 @@ export function ModoEntregaSelector({
           <p className="text-sm text-muted-foreground">
             {seLoLlevaAhora
               ? 'Se cobra y se entrega en este momento'
-              : 'Queda pendiente hasta que venga a recoger'}
+              : 'Queda pendiente hasta que venga a recoger. Se cobra al entregar'}
           </p>
         </div>
       )}

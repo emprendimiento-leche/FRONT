@@ -1,4 +1,7 @@
 import { formatCantidad, type Unidad } from '@leche/back/contract';
+import { Link } from '@tanstack/react-router';
+import { SoloRol } from '@/features/auth/components/SoloRol';
+import { codificarPedir } from '@/features/compras/prefill';
 import { Button } from '@/shared/ui/button';
 import {
   Dialog,
@@ -18,6 +21,10 @@ export type DetalleStock = {
   unidad: Unidad;
 };
 
+/** Lo que falta de cada producto, en milésimas, para pre-llenar la compra. */
+const faltantes = (detalles: DetalleStock[]) =>
+  detalles.map((d) => ({ productoId: d.productoId, cantidad: d.solicitado - d.disponible }));
+
 /** Se abre mientras `detalles` no sea `null`. */
 export function FaltaStockDialog({
   detalles,
@@ -32,7 +39,7 @@ export function FaltaStockDialog({
         <DialogHeader>
           <DialogTitle>Stock insuficiente</DialogTitle>
           <DialogDescription>
-            No alcanza el stock de estos productos. Baja la cantidad o registra una compra.
+            No hay stock para entregar: registra la compra primero.
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm">
@@ -47,7 +54,19 @@ export function FaltaStockDialog({
           ))}
         </ul>
         <DialogFooter>
-          <Button onClick={onClose}>Entendido</Button>
+          <Button variant="outline" onClick={onClose}>
+            Entendido
+          </Button>
+          <SoloRol roles={['admin', 'bodega']}>
+            <Button asChild onClick={onClose}>
+              <Link
+                to="/compras/nueva"
+                search={{ pedir: codificarPedir(faltantes(detalles ?? [])) }}
+              >
+                Registrar compra
+              </Link>
+            </Button>
+          </SoloRol>
         </DialogFooter>
       </DialogContent>
     </Dialog>

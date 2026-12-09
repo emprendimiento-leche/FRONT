@@ -1,4 +1,5 @@
 import {
+  formatCantidad,
   type PagoCreate,
   type PedidoCreate,
   parseCantidad,
@@ -268,4 +269,24 @@ export function avisoAdelanto(pago: PagoCreate | null, registrado: boolean): str
   return pago !== null && !registrado
     ? 'El pedido se guardó, pero el adelanto no se registró: regístralo desde el detalle'
     : null;
+}
+
+/**
+ * Texto de stock de un producto y si se puede agregar. Solo la venta "ahora" necesita stock:
+ * en recojo posterior y delivery el pedido se encarga y lo faltante se pide al proveedor.
+ */
+export function estadoStock(
+  disponible: number | null,
+  unidad: Unidad,
+  ahora: boolean,
+): { texto: string; deshabilitado: boolean } {
+  if (disponible === null)
+    return { texto: ahora ? 'Disponible: …' : 'Stock: …', deshabilitado: false };
+  if (disponible <= 0) {
+    return ahora
+      ? { texto: 'Sin stock', deshabilitado: true }
+      : { texto: 'Sin stock · se pedirá', deshabilitado: false };
+  }
+  const cantidad = formatCantidad(disponible, unidad);
+  return { texto: `${ahora ? 'Disponible' : 'Stock'}: ${cantidad}`, deshabilitado: false };
 }

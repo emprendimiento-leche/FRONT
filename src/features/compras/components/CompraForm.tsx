@@ -26,9 +26,14 @@ import {
 } from '../compraFormSchema';
 import { useCrearCompra } from '../hooks/useCompras';
 
-type Props = { onCreada: (id: number) => void; onCancelar: () => void };
+type Props = {
+  onCreada: (id: number) => void;
+  onCancelar: () => void;
+  /** Productos y cantidades con los que arranca el formulario (p. ej. lo que falta por pedir). */
+  inicial?: { productoId: number; cantidad: string }[];
+};
 
-export function CompraForm({ onCreada, onCancelar }: Props) {
+export function CompraForm({ onCreada, onCancelar, inicial }: Props) {
   const productos = useProductosActivos();
   const proveedores = useProveedoresActivos();
   if (productos.isPending || proveedores.isPending) return <ListaSkeleton />;
@@ -49,6 +54,7 @@ export function CompraForm({ onCreada, onCancelar }: Props) {
       proveedores={proveedores.data}
       onCreada={onCreada}
       onCancelar={onCancelar}
+      {...(inicial ? { inicial } : {})}
     />
   );
 }
@@ -60,10 +66,16 @@ function Formulario({
   proveedores,
   onCreada,
   onCancelar,
+  inicial = [],
 }: Props & { productos: ProductoOpcion[]; proveedores: { id: number; nombre: string }[] }) {
   const crear = useCrearCompra();
   const hoy = hoyLima();
   const schema = useMemo(() => crearCompraFormSchema(productos, hoy), [productos, hoy]);
+
+  const itemsIniciales = inicial
+    .filter((i) => productos.some((p) => p.id === i.productoId))
+    .map((i) => ({ ...itemVacio(), productoId: String(i.productoId), cantidad: i.cantidad }));
+  if (itemsIniciales.length === 0) itemsIniciales.push(itemVacio());
 
   const { register, control, handleSubmit, formState } = useForm<CompraFormValues>({
     resolver: zodResolver(schema),
@@ -72,7 +84,7 @@ function Formulario({
       fecha: hoy,
       numeroDocumento: '',
       notas: '',
-      items: [itemVacio()],
+      items: itemsIniciales,
     },
   });
   const { errors } = formState;

@@ -1,6 +1,7 @@
 import {
   ESTADO_LABEL,
   type EstadoPedido,
+  type PagoCreate,
   plantillaPara,
   requiereNota,
   siguientesEstadosPara,
@@ -12,11 +13,19 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { fetchConfig } from '@/features/auth/api/auth';
 import { useMe } from '@/features/auth/hooks/useMe';
+import { registrarPago } from '@/features/pagos/api/pagos';
+import {
+  avisoCobroFallido,
+  decidirCobroEntrega,
+  saldoAlEntregar,
+} from '@/features/pagos/cobroEntrega';
+import { CobroEntrega } from '@/features/pagos/components/CobroEntrega';
 import { PagoDialog } from '@/features/pagos/components/PagoDialog';
+import { type LineaPagoValues, lineaPagoVacia } from '@/features/pagos/lineaPago';
 import { type PedidoWhatsApp, urlAviso } from '@/features/whatsapp/lib/mensaje';
 import { ApiError } from '@/shared/api/client';
 import { qk } from '@/shared/api/keys';
-import { formatSoles } from '@/shared/lib/money';
+import { centimosToSolesInput, formatSoles } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/button';
 import {
   Dialog,
@@ -40,7 +49,7 @@ export type PedidoRef = {
   /** Datos para ofrecer "Avisar por WhatsApp" tras el cambio. */
   whatsapp?: PedidoWhatsApp;
 };
-type Peticion = { pedido: PedidoRef; hacia: EstadoPedido };
+type Peticion = { pedido: PedidoRef; hacia: EstadoPedido; pago?: PagoCreate | null };
 
 /** Qué confirmación pide un cambio de estado (si pide alguna). */
 export function confirmacionDe(
@@ -63,6 +72,10 @@ export function useCambioEstado() {
   const [pendiente, setPendiente] = useState<Peticion | null>(null);
   const [nota, setNota] = useState('');
   const [errorNota, setErrorNota] = useState(false);
+  // Cobro al entregar: encendido por defecto y con el saldo como monto.
+  const [cobrar, setCobrar] = useState(true);
+  const [linea, setLinea] = useState<LineaPagoValues>(lineaPagoVacia());
+  const [errorCobro, setErrorCobro] = useState<string | null>(null);
   const [faltaStock, setFaltaStock] = useState<DetalleStock[] | null>(null);
   const [mensaje, setMensaje] = useState('');
   // Pedido con pagos: hay que devolver antes de cancelar.
@@ -99,7 +112,25 @@ export function useCambioEstado() {
       if (err instanceof ApiError && err.code === 'PEDIDO_CON_PAGOS') setConPagos(v.pedido);
     },
     onSuccess: async (_d, v) => {
-      const texto = `Pedido #${v.pedido.id} pasó a ${ESTADO_LABEL[v.hacia]}`;
+      // El pedido ya cambió de estado: si el cobro falla, solo se avisa.
+      const pago = v.pago ?? null;
+      const registrado = pago
+        ? await registrarPago(v.pedido.id, pago).then(
+            () => true,
+            () => false,
+          )
+        : false;
+      if (registrado) {
+        await Promise.all([
+          qc.invalidateQueries({ queryKey: qk.clientes }),
+          qc.invalidateQueries({ queryKey: qk.cobranzas }),
+        ]);
+      }
+      const fallo = avisoCobroFallido(pago, registrado);
+      if (fallo) toast.error(fallo);
+      const texto = `Pedido #${v.pedido.id} pasó a ${ESTADO_LABEL[v.hacia]}${
+        pago && registrado ? ` y se cobró ${formatSoles(pago.monto)}` : ''
+      }`;
       setMensaje(texto);
       const clave = plantillaPara(v.hacia);
       const wa = v.pedido.whatsapp;
@@ -144,10 +175,14 @@ export function useCambioEstado() {
     }
     setNota('');
     setErrorNota(false);
+    setCobrar(true);
+    setErrorCobro(null);
+    setLinea(lineaPagoVacia(centimosToSolesInput(saldoAlEntregar(pedido))));
     setPendiente({ pedido, hacia });
   };
 
   const tipo = pendiente ? confirmacionDe(pendiente.pedido.estado, pendiente.hacia) : null;
+  const saldoPendiente = pendiente ? saldoAlEntregar(pendiente.pedido) : 0;
   const confirmar = () => {
     if (!pendiente) return;
     if (tipo === 'nota' && nota.trim() === '') {
@@ -155,7 +190,19 @@ export function useCambioEstado() {
       setTimeout(() => document.getElementById('nota-estado')?.focus(), 0);
       return;
     }
-    mutacion.mutate({ ...pendiente, ...(nota.trim() ? { nota: nota.trim() } : {}) });
+    const decision =
+      tipo === 'stock'
+        ? decidirCobroEntrega({ activo: cobrar, saldo: saldoPendiente, linea })
+        : { pago: null, error: null };
+    if (decision.error) {
+      setErrorCobro(decision.error);
+      return;
+    }
+    mutacion.mutate({
+      ...pendiente,
+      pago: decision.pago,
+      ...(nota.trim() ? { nota: nota.trim() } : {}),
+    });
     setPendiente(null);
   };
 
@@ -209,7 +256,7 @@ export function useCambioEstado() {
         />
       )}
       <Dialog open={pendiente !== null} onOpenChange={(o) => !o && setPendiente(null)}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{titulo}</DialogTitle>
             <DialogDescription>
@@ -219,6 +266,22 @@ export function useCambioEstado() {
               {tipo === 'nota' && 'Indica por qué no se entregó. La nota es obligatoria.'}
             </DialogDescription>
           </DialogHeader>
+          {tipo === 'stock' && saldoPendiente > 0 && (
+            <CobroEntrega
+              saldo={saldoPendiente}
+              activo={cobrar}
+              onActivo={(v) => {
+                setCobrar(v);
+                setErrorCobro(null);
+              }}
+              linea={linea}
+              onLinea={(l) => {
+                setLinea(l);
+                setErrorCobro(null);
+              }}
+              error={errorCobro}
+            />
+          )}
           {(tipo === 'nota' || tipo === 'cancelar') && (
             <div className="space-y-1.5">
               <label htmlFor="nota-estado" className="text-sm font-medium">
@@ -247,7 +310,11 @@ export function useCambioEstado() {
               Volver
             </Button>
             <Button variant={tipo === 'cancelar' ? 'destructive' : 'default'} onClick={confirmar}>
-              {tipo === 'cancelar' ? 'Cancelar pedido' : 'Confirmar'}
+              {tipo === 'cancelar'
+                ? 'Cancelar pedido'
+                : tipo === 'stock' && cobrar && saldoPendiente > 0
+                  ? 'Confirmar y cobrar'
+                  : 'Confirmar'}
             </Button>
           </DialogFooter>
         </DialogContent>

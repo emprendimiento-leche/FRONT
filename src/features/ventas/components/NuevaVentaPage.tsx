@@ -164,6 +164,7 @@ function Caja({
         ? cobro.mensaje
         : avisoModo;
 
+  // Solo la venta "ahora" exige stock; crear pedidos ya no falla por falta de existencias.
   const alFallar = (err: unknown) => {
     if (err instanceof ApiError && err.code === 'STOCK_INSUFICIENTE') {
       setFaltaStock(Array.isArray(err.details) ? (err.details as DetalleStock[]) : []);
@@ -175,9 +176,8 @@ function Caja({
     let creado: { id: number };
     try {
       creado = await crearPedido.mutateAsync(json);
-    } catch (err) {
-      alFallar(err);
-      return;
+    } catch {
+      return; // el aviso del error ya lo muestra la mutación
     }
     const registrado = adelanto.pago
       ? await registrarAdelanto.mutateAsync({ pedidoId: creado.id, pago: adelanto.pago }).then(
@@ -254,6 +254,7 @@ function Caja({
             lineas={lineas}
             subtotales={subtotales}
             disponibles={stock.data ? disponibles : null}
+            limitarStock={ahora}
             onAgregar={agregar}
             onMover={mover}
             onEscribir={escribir}

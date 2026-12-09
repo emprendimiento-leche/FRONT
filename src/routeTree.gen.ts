@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CambiarPasswordRouteImport } from './routes/cambiar-password'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as CategoriasRouteImport } from './routes/categorias'
+import { Route as ComprasRouteImport } from './routes/compras'
 import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ProductosRouteImport } from './routes/productos'
@@ -32,6 +33,7 @@ import { Route as CatalogoProveedoresRouteImport } from './routes/catalogo.prove
 import { Route as ComprasIndexRouteImport } from './routes/compras.index'
 import { Route as ComprasIdRouteImport } from './routes/compras.$id'
 import { Route as ComprasNuevaRouteImport } from './routes/compras.nueva'
+import { Route as ComprasPorPedirRouteImport } from './routes/compras.por-pedir'
 import { Route as InventarioIndexRouteImport } from './routes/inventario.index'
 import { Route as InventarioKardexRouteImport } from './routes/inventario.kardex'
 import { Route as InventarioLotesRouteImport } from './routes/inventario.lotes'
@@ -78,6 +80,11 @@ const CatalogoRoute = CatalogoRouteImport.update({
 const CategoriasRoute = CategoriasRouteImport.update({
   id: '/categorias',
   path: '/categorias',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComprasRoute = ComprasRouteImport.update({
+  id: '/compras',
+  path: '/compras',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InventarioRoute = InventarioRouteImport.update({
@@ -156,19 +163,24 @@ const CatalogoProveedoresRoute = CatalogoProveedoresRouteImport.update({
   getParentRoute: () => CatalogoRoute,
 } as any)
 const ComprasIndexRoute = ComprasIndexRouteImport.update({
-  id: '/compras/',
-  path: '/compras/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => ComprasRoute,
 } as any)
 const ComprasIdRoute = ComprasIdRouteImport.update({
-  id: '/compras/$id',
-  path: '/compras/$id',
-  getParentRoute: () => rootRouteImport,
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ComprasRoute,
 } as any)
 const ComprasNuevaRoute = ComprasNuevaRouteImport.update({
-  id: '/compras/nueva',
-  path: '/compras/nueva',
-  getParentRoute: () => rootRouteImport,
+  id: '/nueva',
+  path: '/nueva',
+  getParentRoute: () => ComprasRoute,
+} as any)
+const ComprasPorPedirRoute = ComprasPorPedirRouteImport.update({
+  id: '/por-pedir',
+  path: '/por-pedir',
+  getParentRoute: () => ComprasRoute,
 } as any)
 const InventarioIndexRoute = InventarioIndexRouteImport.update({
   id: '/',
@@ -287,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/cambiar-password': typeof CambiarPasswordRoute
   '/catalogo': typeof CatalogoRouteWithChildren
   '/categorias': typeof CategoriasRoute
+  '/compras': typeof ComprasRouteWithChildren
   '/inventario': typeof InventarioRouteWithChildren
   '/login': typeof LoginRoute
   '/productos': typeof ProductosRoute
@@ -302,6 +315,7 @@ export interface FileRoutesByFullPath {
   '/catalogo/proveedores': typeof CatalogoProveedoresRoute
   '/compras/$id': typeof ComprasIdRoute
   '/compras/nueva': typeof ComprasNuevaRoute
+  '/compras/por-pedir': typeof ComprasPorPedirRoute
   '/inventario/kardex': typeof InventarioKardexRoute
   '/inventario/lotes': typeof InventarioLotesRoute
   '/inventario/stock': typeof InventarioStockRoute
@@ -344,6 +358,7 @@ export interface FileRoutesByTo {
   '/catalogo/proveedores': typeof CatalogoProveedoresRoute
   '/compras/$id': typeof ComprasIdRoute
   '/compras/nueva': typeof ComprasNuevaRoute
+  '/compras/por-pedir': typeof ComprasPorPedirRoute
   '/inventario/kardex': typeof InventarioKardexRoute
   '/inventario/lotes': typeof InventarioLotesRoute
   '/inventario/stock': typeof InventarioStockRoute
@@ -377,6 +392,7 @@ export interface FileRoutesById {
   '/cambiar-password': typeof CambiarPasswordRoute
   '/catalogo': typeof CatalogoRouteWithChildren
   '/categorias': typeof CategoriasRoute
+  '/compras': typeof ComprasRouteWithChildren
   '/inventario': typeof InventarioRouteWithChildren
   '/login': typeof LoginRoute
   '/productos': typeof ProductosRoute
@@ -392,6 +408,7 @@ export interface FileRoutesById {
   '/catalogo/proveedores': typeof CatalogoProveedoresRoute
   '/compras/$id': typeof ComprasIdRoute
   '/compras/nueva': typeof ComprasNuevaRoute
+  '/compras/por-pedir': typeof ComprasPorPedirRoute
   '/inventario/kardex': typeof InventarioKardexRoute
   '/inventario/lotes': typeof InventarioLotesRoute
   '/inventario/stock': typeof InventarioStockRoute
@@ -426,6 +443,7 @@ export interface FileRouteTypes {
     | '/cambiar-password'
     | '/catalogo'
     | '/categorias'
+    | '/compras'
     | '/inventario'
     | '/login'
     | '/productos'
@@ -441,6 +459,7 @@ export interface FileRouteTypes {
     | '/catalogo/proveedores'
     | '/compras/$id'
     | '/compras/nueva'
+    | '/compras/por-pedir'
     | '/inventario/kardex'
     | '/inventario/lotes'
     | '/inventario/stock'
@@ -483,6 +502,7 @@ export interface FileRouteTypes {
     | '/catalogo/proveedores'
     | '/compras/$id'
     | '/compras/nueva'
+    | '/compras/por-pedir'
     | '/inventario/kardex'
     | '/inventario/lotes'
     | '/inventario/stock'
@@ -515,6 +535,7 @@ export interface FileRouteTypes {
     | '/cambiar-password'
     | '/catalogo'
     | '/categorias'
+    | '/compras'
     | '/inventario'
     | '/login'
     | '/productos'
@@ -530,6 +551,7 @@ export interface FileRouteTypes {
     | '/catalogo/proveedores'
     | '/compras/$id'
     | '/compras/nueva'
+    | '/compras/por-pedir'
     | '/inventario/kardex'
     | '/inventario/lotes'
     | '/inventario/stock'
@@ -563,16 +585,14 @@ export interface RootRouteChildren {
   CambiarPasswordRoute: typeof CambiarPasswordRoute
   CatalogoRoute: typeof CatalogoRouteWithChildren
   CategoriasRoute: typeof CategoriasRoute
+  ComprasRoute: typeof ComprasRouteWithChildren
   InventarioRoute: typeof InventarioRouteWithChildren
   LoginRoute: typeof LoginRoute
   ProductosRoute: typeof ProductosRoute
   ProveedoresRoute: typeof ProveedoresRoute
   ReportesRoute: typeof ReportesRouteWithChildren
   VentasRoute: typeof VentasRouteWithChildren
-  ComprasIdRoute: typeof ComprasIdRoute
-  ComprasNuevaRoute: typeof ComprasNuevaRoute
   SeguimientoTokenRoute: typeof SeguimientoTokenRoute
-  ComprasIndexRoute: typeof ComprasIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -610,6 +630,13 @@ declare module '@tanstack/react-router' {
       path: '/categorias'
       fullPath: '/categorias'
       preLoaderRoute: typeof CategoriasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compras': {
+      id: '/compras'
+      path: '/compras'
+      fullPath: '/compras'
+      preLoaderRoute: typeof ComprasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/inventario': {
@@ -719,24 +746,31 @@ declare module '@tanstack/react-router' {
     }
     '/compras/': {
       id: '/compras/'
-      path: '/compras'
+      path: '/'
       fullPath: '/compras/'
       preLoaderRoute: typeof ComprasIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComprasRoute
     }
     '/compras/$id': {
       id: '/compras/$id'
-      path: '/compras/$id'
+      path: '/$id'
       fullPath: '/compras/$id'
       preLoaderRoute: typeof ComprasIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComprasRoute
     }
     '/compras/nueva': {
       id: '/compras/nueva'
-      path: '/compras/nueva'
+      path: '/nueva'
       fullPath: '/compras/nueva'
       preLoaderRoute: typeof ComprasNuevaRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ComprasRoute
+    }
+    '/compras/por-pedir': {
+      id: '/compras/por-pedir'
+      path: '/por-pedir'
+      fullPath: '/compras/por-pedir'
+      preLoaderRoute: typeof ComprasPorPedirRouteImport
+      parentRoute: typeof ComprasRoute
     }
     '/inventario/': {
       id: '/inventario/'
@@ -931,6 +965,23 @@ const CatalogoRouteWithChildren = CatalogoRoute._addFileChildren(
   CatalogoRouteChildren,
 )
 
+interface ComprasRouteChildren {
+  ComprasIdRoute: typeof ComprasIdRoute
+  ComprasNuevaRoute: typeof ComprasNuevaRoute
+  ComprasPorPedirRoute: typeof ComprasPorPedirRoute
+  ComprasIndexRoute: typeof ComprasIndexRoute
+}
+
+const ComprasRouteChildren: ComprasRouteChildren = {
+  ComprasIdRoute: ComprasIdRoute,
+  ComprasNuevaRoute: ComprasNuevaRoute,
+  ComprasPorPedirRoute: ComprasPorPedirRoute,
+  ComprasIndexRoute: ComprasIndexRoute,
+}
+
+const ComprasRouteWithChildren =
+  ComprasRoute._addFileChildren(ComprasRouteChildren)
+
 interface InventarioRouteChildren {
   InventarioKardexRoute: typeof InventarioKardexRoute
   InventarioLotesRoute: typeof InventarioLotesRoute
@@ -1008,16 +1059,14 @@ const rootRouteChildren: RootRouteChildren = {
   CambiarPasswordRoute: CambiarPasswordRoute,
   CatalogoRoute: CatalogoRouteWithChildren,
   CategoriasRoute: CategoriasRoute,
+  ComprasRoute: ComprasRouteWithChildren,
   InventarioRoute: InventarioRouteWithChildren,
   LoginRoute: LoginRoute,
   ProductosRoute: ProductosRoute,
   ProveedoresRoute: ProveedoresRoute,
   ReportesRoute: ReportesRouteWithChildren,
   VentasRoute: VentasRouteWithChildren,
-  ComprasIdRoute: ComprasIdRoute,
-  ComprasNuevaRoute: ComprasNuevaRoute,
   SeguimientoTokenRoute: SeguimientoTokenRoute,
-  ComprasIndexRoute: ComprasIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
