@@ -28,7 +28,7 @@ export function PorPedirPage() {
     <>
       <PageHeader
         titulo="Por pedir"
-        descripcion="Lo encargado en pedidos abiertos menos lo que hay en stock."
+        descripcion="Lo encargado en pedidos abiertos, más lo vendido sin lote, menos lo que hay en stock."
       >
         <SoloRol roles={['admin', 'bodega']}>
           <Button asChild>
@@ -64,8 +64,14 @@ export function PorPedirPage() {
                     {pedidosTexto(f.pedidos)}
                   </span>
                 </div>
-                <dl className="mt-2 grid grid-cols-3 gap-2 text-sm">
+                <dl className="mt-2 grid grid-cols-2 gap-2 text-sm min-[420px]:grid-cols-3">
                   <Dato titulo="Pedido" valor={formatCantidad(f.encargado, f.unidad)} />
+                  {f.porRegularizar > 0 && (
+                    <Dato
+                      titulo="Por regularizar"
+                      valor={formatCantidad(f.porRegularizar, f.unidad)}
+                    />
+                  )}
                   <Dato titulo="En stock" valor={formatCantidad(f.disponible, f.unidad)} />
                   <Dato titulo="Por comprar" valor={porComprar(f)} destacar={f.faltante > 0} />
                 </dl>
@@ -85,6 +91,9 @@ export function PorPedirPage() {
                     Pedido
                   </th>
                   <th scope="col" className="p-3 text-right font-medium">
+                    Por regularizar
+                  </th>
+                  <th scope="col" className="p-3 text-right font-medium">
                     En stock
                   </th>
                   <th scope="col" className="p-3 text-right font-medium">
@@ -102,6 +111,9 @@ export function PorPedirPage() {
                       {f.nombre}
                     </th>
                     <td className="p-3 text-right">{formatCantidad(f.encargado, f.unidad)}</td>
+                    <td className="p-3 text-right">
+                      {f.porRegularizar > 0 ? formatCantidad(f.porRegularizar, f.unidad) : '—'}
+                    </td>
                     <td className="p-3 text-right">{formatCantidad(f.disponible, f.unidad)}</td>
                     <td
                       className={cn(

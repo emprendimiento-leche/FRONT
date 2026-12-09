@@ -5,6 +5,7 @@ import { SoloRol } from '@/features/auth/components/SoloRol';
 import { EstadoError, EstadoVacio, ListaSkeleton } from '@/shared/components/Estados';
 import { formatFechaNegocio } from '@/shared/lib/dates';
 import { formatSoles } from '@/shared/lib/money';
+import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
 import { useStock } from '../hooks/useInventario';
@@ -26,7 +27,7 @@ export function StockTab() {
       </div>
 
       <p className="mb-4 text-sm text-muted-foreground">
-        Disponible = físico − reservado en pedidos − vencido.
+        Disponible = físico − reservado en pedidos − vencido − por regularizar (vendido sin lote).
       </p>
 
       {query.isPending ? (
@@ -52,6 +53,9 @@ export function StockTab() {
                   </th>
                   <th scope="col" className="px-3 py-3 text-right font-medium">
                     Vencido
+                  </th>
+                  <th scope="col" className="px-3 py-3 text-right font-medium">
+                    Por regularizar
                   </th>
                   <th scope="col" className="px-3 py-3 text-right font-medium">
                     Disponible
@@ -83,7 +87,15 @@ export function StockTab() {
                     <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
                       {formatCantidad(f.vencido, f.unidad)}
                     </td>
-                    <td className="px-3 py-2 text-right font-medium whitespace-nowrap tabular-nums">
+                    <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
+                      {f.porRegularizar > 0 ? formatCantidad(f.porRegularizar, f.unidad) : '—'}
+                    </td>
+                    <td
+                      className={cn(
+                        'px-3 py-2 text-right font-medium whitespace-nowrap tabular-nums',
+                        f.disponible < 0 && 'text-warning',
+                      )}
+                    >
                       {formatCantidad(f.disponible, f.unidad)}
                     </td>
                     <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
@@ -114,7 +126,12 @@ export function StockTab() {
                         <p className="font-medium">{f.nombre}</p>
                         <p className="font-mono text-xs text-muted-foreground">{f.sku}</p>
                       </div>
-                      <p className="text-right text-lg font-semibold tabular-nums">
+                      <p
+                        className={cn(
+                          'text-right text-lg font-semibold tabular-nums',
+                          f.disponible < 0 && 'text-warning',
+                        )}
+                      >
                         {formatCantidad(f.disponible, f.unidad)}
                       </p>
                     </div>
@@ -122,6 +139,13 @@ export function StockTab() {
                     <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
                       <Dato label="Físico" valor={formatCantidad(f.fisico, f.unidad)} />
                       <Dato label="Vencido" valor={formatCantidad(f.vencido, f.unidad)} />
+                      {f.porRegularizar > 0 && (
+                        <Dato
+                          label="Por regularizar"
+                          valor={formatCantidad(f.porRegularizar, f.unidad)}
+                          aviso
+                        />
+                      )}
                       <Dato label="Mínimo" valor={formatCantidad(f.stockMinimo, f.unidad)} />
                       <Dato label="Valorizado" valor={formatSoles(f.valorizado)} />
                       <Dato
@@ -143,11 +167,11 @@ export function StockTab() {
   );
 }
 
-function Dato({ label, valor }: { label: string; valor: string }) {
+function Dato({ label, valor, aviso }: { label: string; valor: string; aviso?: boolean }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="tabular-nums">{valor}</dd>
+      <dd className={cn('tabular-nums', aviso && 'text-warning')}>{valor}</dd>
     </div>
   );
 }

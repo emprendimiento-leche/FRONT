@@ -7,19 +7,15 @@ import type { ClienteOpcion } from '@/features/clientes/components/ClienteCombob
 import { useStock } from '@/features/inventario/hooks/useInventario';
 import { useRegistrarAdelanto, useVentaMostrador } from '@/features/pagos/hooks/usePagos';
 import { aPagoInput, centimosDe, lineaPagoVacia } from '@/features/pagos/lineaPago';
-import {
-  type DetalleStock,
-  FaltaStockDialog,
-} from '@/features/pedidos/components/FaltaStockDialog';
 import { useCrearPedido } from '@/features/pedidos/hooks/usePedidos';
 import { subtotalLinea } from '@/features/pedidos/pedidoFormSchema';
 import { useProductosActivos } from '@/features/productos/hooks/useProductos';
-import { ApiError } from '@/shared/api/client';
 import { BarraFija } from '@/shared/components/BarraFija';
 import { EstadoError, EstadoVacio, ListaSkeleton } from '@/shared/components/Estados';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { SubmitButton } from '@/shared/components/SubmitButton';
 import { formatSoles } from '@/shared/lib/money';
+import { avisarPorRegularizar } from '@/shared/lib/porRegularizar';
 import { useEntregaDelivery } from '../hooks/useEntregaDelivery';
 import { useLineasVenta } from '../hooks/useLineasVenta';
 import {
@@ -106,7 +102,6 @@ function Caja({
   const [pagos, setPagos] = useState<PagoEditable[]>([{ values: lineaPagoVacia(), manual: false }]);
   const [adelantoAbierto, setAdelantoAbierto] = useState(false);
   const [adelantoValues, setAdelantoValues] = useState(lineaPagoVacia());
-  const [faltaStock, setFaltaStock] = useState<DetalleStock[] | null>(null);
   const [exito, setExito] = useState<Exito | null>(null);
 
   const ahora = modo === 'ahora';
@@ -164,13 +159,6 @@ function Caja({
         ? cobro.mensaje
         : avisoModo;
 
-  // Solo la venta "ahora" exige stock; crear pedidos ya no falla por falta de existencias.
-  const alFallar = (err: unknown) => {
-    if (err instanceof ApiError && err.code === 'STOCK_INSUFICIENTE') {
-      setFaltaStock(Array.isArray(err.details) ? (err.details as DetalleStock[]) : []);
-    }
-  };
-
   /** Crea el pedido y, si hay adelanto, lo registra; si el adelanto falla, el pedido ya existe. */
   const guardarPedido = async (json: Parameters<typeof crearPedido.mutateAsync>[0]) => {
     let creado: { id: number };
@@ -216,15 +204,16 @@ function Caja({
       return;
     }
     registrarMostrador.mutate(solicitud.json, {
-      onSuccess: (r) =>
+      onSuccess: (r) => {
+        avisarPorRegularizar(r.porRegularizar);
         setExito({
           id: r.id,
           total: r.total,
           pagado: r.totalPagado,
           saldo: r.saldo,
           vuelto: cobro.vuelto,
-        }),
-      onError: alFallar,
+        });
+      },
     });
   };
 
@@ -254,7 +243,6 @@ function Caja({
             lineas={lineas}
             subtotales={subtotales}
             disponibles={stock.data ? disponibles : null}
-            limitarStock={ahora}
             onAgregar={agregar}
             onMover={mover}
             onEscribir={escribir}
@@ -324,8 +312,6 @@ function Caja({
           </SubmitButton>
         </div>
       </BarraFija>
-
-      <FaltaStockDialog detalles={faltaStock} onClose={() => setFaltaStock(null)} />
     </div>
   );
 }

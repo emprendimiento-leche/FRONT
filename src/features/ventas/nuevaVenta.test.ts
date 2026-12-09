@@ -186,21 +186,10 @@ describe('modoDe / entregaInicialDe', () => {
 });
 
 describe('estadoStock', () => {
-  it('"ahora" bloquea lo agotado', () => {
-    expect(estadoStock(0, 'litro', true)).toEqual({ texto: 'Sin stock', deshabilitado: true });
-    expect(estadoStock(2500, 'litro', true).deshabilitado).toBe(false);
-    expect(estadoStock(2500, 'litro', true).texto).toMatch(/^Disponible: /);
-  });
-
-  it('en recojo posterior y delivery nunca bloquea: se pedirá', () => {
-    expect(estadoStock(0, 'litro', false)).toEqual({
-      texto: 'Sin stock · se pedirá',
-      deshabilitado: false,
-    });
-    expect(estadoStock(3000, 'unidad', false)).toEqual({
-      texto: 'Stock: 3 u',
-      deshabilitado: false,
-    });
-    expect(estadoStock(null, 'unidad', false).deshabilitado).toBe(false);
+  it('nunca bloquea: informa el stock o que se regulariza con la compra', () => {
+    expect(estadoStock(0, 'litro')).toBe('Stock: 0 · se regulariza con la compra');
+    expect(estadoStock(-500, 'litro')).toBe('Stock: 0 · se regulariza con la compra');
+    expect(estadoStock(3000, 'unidad')).toBe('Stock: 3 u');
+    expect(estadoStock(null, 'unidad')).toBe('Stock: …');
   });
 });

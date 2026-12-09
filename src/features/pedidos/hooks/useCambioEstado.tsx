@@ -26,6 +26,7 @@ import { type PedidoWhatsApp, urlAviso } from '@/features/whatsapp/lib/mensaje';
 import { ApiError } from '@/shared/api/client';
 import { qk } from '@/shared/api/keys';
 import { centimosToSolesInput, formatSoles } from '@/shared/lib/money';
+import { avisarPorRegularizar } from '@/shared/lib/porRegularizar';
 import { Button } from '@/shared/ui/button';
 import {
   Dialog,
@@ -37,7 +38,6 @@ import {
 } from '@/shared/ui/dialog';
 import { Textarea } from '@/shared/ui/textarea';
 import { cambiarEstadoPedido, type PedidoTarjeta } from '../api/pedidos';
-import { type DetalleStock, FaltaStockDialog } from '../components/FaltaStockDialog';
 
 export type PedidoRef = {
   id: number;
@@ -76,7 +76,6 @@ export function useCambioEstado() {
   const [cobrar, setCobrar] = useState(true);
   const [linea, setLinea] = useState<LineaPagoValues>(lineaPagoVacia());
   const [errorCobro, setErrorCobro] = useState<string | null>(null);
-  const [faltaStock, setFaltaStock] = useState<DetalleStock[] | null>(null);
   const [mensaje, setMensaje] = useState('');
   // Pedido con pagos: hay que devolver antes de cancelar.
   const [conPagos, setConPagos] = useState<PedidoRef | null>(null);
@@ -106,12 +105,10 @@ export function useCambioEstado() {
     },
     onError: (err, v, ctx) => {
       if (ctx?.previo) qc.setQueryData(qk.tablero, ctx.previo);
-      if (err instanceof ApiError && err.code === 'STOCK_INSUFICIENTE') {
-        setFaltaStock(Array.isArray(err.details) ? (err.details as DetalleStock[]) : []);
-      }
       if (err instanceof ApiError && err.code === 'PEDIDO_CON_PAGOS') setConPagos(v.pedido);
     },
-    onSuccess: async (_d, v) => {
+    onSuccess: async (d, v) => {
+      if ('porRegularizar' in d) avisarPorRegularizar(d.porRegularizar);
       // El pedido ya cambió de estado: si el cobro falla, solo se avisa.
       const pago = v.pago ?? null;
       const registrado = pago
@@ -319,8 +316,6 @@ export function useCambioEstado() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      <FaltaStockDialog detalles={faltaStock} onClose={() => setFaltaStock(null)} />
     </>
   );
 

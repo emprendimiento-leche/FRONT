@@ -21,8 +21,6 @@ type Props = {
   subtotales: (number | null)[];
   /** Stock disponible por producto en milésimas; `null` mientras carga. */
   disponibles: Map<number, number> | null;
-  /** Solo la venta "ahora" exige stock; en las demás se encarga lo que falte. */
-  limitarStock: boolean;
   onAgregar: (p: Producto) => void;
   onMover: (p: Producto, signo: 1 | -1) => void;
   onEscribir: (id: number, cantidad: string) => void;
@@ -34,7 +32,6 @@ export function ProductosYLineas({
   lineas,
   subtotales,
   disponibles,
-  limitarStock,
   onAgregar,
   onMover,
   onEscribir,
@@ -52,7 +49,6 @@ export function ProductosYLineas({
               <TarjetaProducto
                 producto={p}
                 disponible={disponibles ? (disponibles.get(p.id) ?? 0) : null}
-                ahora={limitarStock}
                 cantidad={lineas.find((l) => l.productoId === p.id)?.cantidad ?? null}
                 onAgregar={() => onAgregar(p)}
               />
@@ -83,9 +79,7 @@ export function ProductosYLineas({
                     cantidad={l.cantidad}
                     invalida={cantidad === null}
                     subtotal={subtotales[i] ?? null}
-                    excede={
-                      limitarStock && cantidad !== null && hay !== undefined && cantidad > hay
-                    }
+                    excede={cantidad !== null && hay !== undefined && cantidad > hay}
                     disponible={hay}
                     quitar={cantidad !== null && cantidad <= pasoDe(p.unidad)}
                     onMover={(s) => onMover(p, s)}
@@ -104,26 +98,23 @@ export function ProductosYLineas({
 function TarjetaProducto({
   producto: p,
   disponible,
-  ahora,
   cantidad,
   onAgregar,
 }: {
   producto: Producto;
   /** Milésimas; `null` mientras se desconoce. */
   disponible: number | null;
-  ahora: boolean;
   cantidad: string | null;
   onAgregar: () => void;
 }) {
-  const stock = estadoStock(disponible, p.unidad, ahora);
+  const stock = estadoStock(disponible, p.unidad);
   return (
     <button
       type="button"
       onClick={onAgregar}
-      disabled={stock.deshabilitado}
       aria-label={`Agregar ${p.nombre}`}
       className={cn(
-        'flex min-h-24 w-full flex-col items-start justify-between gap-1 rounded-xl border bg-card p-4 text-left shadow-xs outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-accent disabled:cursor-not-allowed disabled:opacity-50',
+        'flex min-h-24 w-full flex-col items-start justify-between gap-1 rounded-xl border bg-card p-4 text-left shadow-xs outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 active:bg-accent',
         cantidad && 'border-primary ring-1 ring-primary',
       )}
     >
@@ -139,7 +130,7 @@ function TarjetaProducto({
         {formatSoles(p.precioVenta)}{' '}
         <span className="text-muted-foreground">por {UNIDAD_INFO[p.unidad].abrev}</span>
       </span>
-      <span className="text-sm text-muted-foreground tabular-nums">{stock.texto}</span>
+      <span className="text-sm text-muted-foreground tabular-nums">{stock}</span>
     </button>
   );
 }
@@ -224,8 +215,9 @@ function FilaVenta({
           </p>
         )}
         {excede && disponible !== undefined && (
-          <p className="text-sm font-medium text-destructive">
-            Solo hay {formatCantidad(disponible, p.unidad)} disponible
+          <p className="text-sm text-muted-foreground">
+            Stock: {formatCantidad(Math.max(disponible, 0), p.unidad)} · lo que falte se regulariza
+            con la compra
           </p>
         )}
       </CardContent>

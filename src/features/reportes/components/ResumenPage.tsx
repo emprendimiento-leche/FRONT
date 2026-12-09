@@ -60,6 +60,16 @@ export function ResumenPage() {
                     <Variacion actual={p.margen} anterior={a.margen ?? 0} />
                   </KpiCard>
                 )}
+                {d.ventasSinCosto !== undefined && d.ventasSinCosto > 0 && (
+                  <KpiCard
+                    titulo="Ventas sin costo asignado (por regularizar)"
+                    valor={formatSoles(d.ventasSinCosto)}
+                  >
+                    <p className="text-sm text-warning">
+                      El margen del período está inflado hasta registrar la compra.
+                    </p>
+                  </KpiCard>
+                )}
                 <KpiCard titulo="Por cobrar (a hoy)" valor={formatSoles(d.porCobrar)}>
                   <Link
                     to="/ventas/cobranzas"
