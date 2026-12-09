@@ -1,13 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { z } from 'zod';
-import { InventarioPage } from '@/features/inventario/components/InventarioPage';
+import { Boxes, History, Layers } from 'lucide-react';
+import { ModuleLayout } from '@/shared/components/ModuleNav';
 
-const search = z.object({
-  tab: z.enum(['stock', 'lotes', 'kardex']).catch('stock'),
-  producto: z.coerce.number().int().positive().optional().catch(undefined),
-});
+const ITEMS = [
+  { to: '/inventario/stock', label: 'Stock', icon: Boxes },
+  { to: '/inventario/lotes', label: 'Lotes', icon: Layers },
+  { to: '/inventario/kardex', label: 'Kardex', icon: History },
+] as const;
 
 export const Route = createFileRoute('/inventario')({
-  validateSearch: search,
-  component: InventarioPage,
+  component: () => (
+    <ModuleLayout
+      title="Inventario"
+      description="Existencias, lotes y movimientos."
+      items={[...ITEMS]}
+    />
+  ),
 });

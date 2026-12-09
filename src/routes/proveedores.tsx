@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { ProveedoresPage } from '@/features/proveedores/components/ProveedoresPage';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/proveedores')({ component: ProveedoresPage });
+// Ruta antigua: se conserva para no romper marcadores.
+export const Route = createFileRoute('/proveedores')({
+  beforeLoad: () => {
+    throw redirect({ to: '/catalogo/proveedores', replace: true });
+  },
+});

@@ -10,17 +10,41 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as ProductosRouteImport } from './routes/productos'
 import { Route as ProveedoresRouteImport } from './routes/proveedores'
+import { Route as VentasRouteImport } from './routes/ventas'
+import { Route as CatalogoIndexRouteImport } from './routes/catalogo.index'
+import { Route as CatalogoCategoriasRouteImport } from './routes/catalogo.categorias'
+import { Route as CatalogoProductosRouteImport } from './routes/catalogo.productos'
+import { Route as CatalogoProveedoresRouteImport } from './routes/catalogo.proveedores'
 import { Route as ComprasIndexRouteImport } from './routes/compras.index'
 import { Route as ComprasIdRouteImport } from './routes/compras.$id'
 import { Route as ComprasNuevaRouteImport } from './routes/compras.nueva'
+import { Route as InventarioIndexRouteImport } from './routes/inventario.index'
+import { Route as InventarioKardexRouteImport } from './routes/inventario.kardex'
+import { Route as InventarioLotesRouteImport } from './routes/inventario.lotes'
+import { Route as InventarioStockRouteImport } from './routes/inventario.stock'
+import { Route as VentasIndexRouteImport } from './routes/ventas.index'
+import { Route as VentasClientesRouteImport } from './routes/ventas.clientes'
+import { Route as VentasCobranzasRouteImport } from './routes/ventas.cobranzas'
+import { Route as VentasMostradorRouteImport } from './routes/ventas.mostrador'
+import { Route as VentasTableroRouteImport } from './routes/ventas.tablero'
+import { Route as VentasPedidosIndexRouteImport } from './routes/ventas.pedidos.index'
+import { Route as VentasPedidosNuevoRouteImport } from './routes/ventas.pedidos.nuevo'
+import { Route as VentasPedidosIdIndexRouteImport } from './routes/ventas.pedidos.$id.index'
+import { Route as VentasPedidosIdEditarRouteImport } from './routes/ventas.pedidos.$id.editar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatalogoRoute = CatalogoRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CategoriasRoute = CategoriasRouteImport.update({
@@ -43,6 +67,31 @@ const ProveedoresRoute = ProveedoresRouteImport.update({
   path: '/proveedores',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VentasRoute = VentasRouteImport.update({
+  id: '/ventas',
+  path: '/ventas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatalogoIndexRoute = CatalogoIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CatalogoRoute,
+} as any)
+const CatalogoCategoriasRoute = CatalogoCategoriasRouteImport.update({
+  id: '/categorias',
+  path: '/categorias',
+  getParentRoute: () => CatalogoRoute,
+} as any)
+const CatalogoProductosRoute = CatalogoProductosRouteImport.update({
+  id: '/productos',
+  path: '/productos',
+  getParentRoute: () => CatalogoRoute,
+} as any)
+const CatalogoProveedoresRoute = CatalogoProveedoresRouteImport.update({
+  id: '/proveedores',
+  path: '/proveedores',
+  getParentRoute: () => CatalogoRoute,
+} as any)
 const ComprasIndexRoute = ComprasIndexRouteImport.update({
   id: '/compras/',
   path: '/compras/',
@@ -58,77 +107,252 @@ const ComprasNuevaRoute = ComprasNuevaRouteImport.update({
   path: '/compras/nueva',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InventarioIndexRoute = InventarioIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InventarioRoute,
+} as any)
+const InventarioKardexRoute = InventarioKardexRouteImport.update({
+  id: '/kardex',
+  path: '/kardex',
+  getParentRoute: () => InventarioRoute,
+} as any)
+const InventarioLotesRoute = InventarioLotesRouteImport.update({
+  id: '/lotes',
+  path: '/lotes',
+  getParentRoute: () => InventarioRoute,
+} as any)
+const InventarioStockRoute = InventarioStockRouteImport.update({
+  id: '/stock',
+  path: '/stock',
+  getParentRoute: () => InventarioRoute,
+} as any)
+const VentasIndexRoute = VentasIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => VentasRoute,
+} as any)
+const VentasClientesRoute = VentasClientesRouteImport.update({
+  id: '/clientes',
+  path: '/clientes',
+  getParentRoute: () => VentasRoute,
+} as any)
+const VentasCobranzasRoute = VentasCobranzasRouteImport.update({
+  id: '/cobranzas',
+  path: '/cobranzas',
+  getParentRoute: () => VentasRoute,
+} as any)
+const VentasMostradorRoute = VentasMostradorRouteImport.update({
+  id: '/mostrador',
+  path: '/mostrador',
+  getParentRoute: () => VentasRoute,
+} as any)
+const VentasTableroRoute = VentasTableroRouteImport.update({
+  id: '/tablero',
+  path: '/tablero',
+  getParentRoute: () => VentasRoute,
+} as any)
+const VentasPedidosIndexRoute = VentasPedidosIndexRouteImport.update({
+  id: '/pedidos/',
+  path: '/pedidos/',
+  getParentRoute: () => VentasRoute,
+} as any)
+const VentasPedidosNuevoRoute = VentasPedidosNuevoRouteImport.update({
+  id: '/pedidos/nuevo',
+  path: '/pedidos/nuevo',
+  getParentRoute: () => VentasRoute,
+} as any)
+const VentasPedidosIdIndexRoute = VentasPedidosIdIndexRouteImport.update({
+  id: '/pedidos/$id/',
+  path: '/pedidos/$id/',
+  getParentRoute: () => VentasRoute,
+} as any)
+const VentasPedidosIdEditarRoute = VentasPedidosIdEditarRouteImport.update({
+  id: '/pedidos/$id/editar',
+  path: '/pedidos/$id/editar',
+  getParentRoute: () => VentasRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/catalogo': typeof CatalogoRouteWithChildren
   '/categorias': typeof CategoriasRoute
-  '/inventario': typeof InventarioRoute
+  '/inventario': typeof InventarioRouteWithChildren
   '/productos': typeof ProductosRoute
   '/proveedores': typeof ProveedoresRoute
+  '/ventas': typeof VentasRouteWithChildren
+  '/catalogo/categorias': typeof CatalogoCategoriasRoute
+  '/catalogo/productos': typeof CatalogoProductosRoute
+  '/catalogo/proveedores': typeof CatalogoProveedoresRoute
   '/compras/$id': typeof ComprasIdRoute
   '/compras/nueva': typeof ComprasNuevaRoute
+  '/inventario/kardex': typeof InventarioKardexRoute
+  '/inventario/lotes': typeof InventarioLotesRoute
+  '/inventario/stock': typeof InventarioStockRoute
+  '/ventas/clientes': typeof VentasClientesRoute
+  '/ventas/cobranzas': typeof VentasCobranzasRoute
+  '/ventas/mostrador': typeof VentasMostradorRoute
+  '/ventas/tablero': typeof VentasTableroRoute
+  '/catalogo/': typeof CatalogoIndexRoute
   '/compras/': typeof ComprasIndexRoute
+  '/inventario/': typeof InventarioIndexRoute
+  '/ventas/': typeof VentasIndexRoute
+  '/ventas/pedidos/nuevo': typeof VentasPedidosNuevoRoute
+  '/ventas/pedidos/': typeof VentasPedidosIndexRoute
+  '/ventas/pedidos/$id/editar': typeof VentasPedidosIdEditarRoute
+  '/ventas/pedidos/$id/': typeof VentasPedidosIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/categorias': typeof CategoriasRoute
-  '/inventario': typeof InventarioRoute
   '/productos': typeof ProductosRoute
   '/proveedores': typeof ProveedoresRoute
+  '/catalogo/categorias': typeof CatalogoCategoriasRoute
+  '/catalogo/productos': typeof CatalogoProductosRoute
+  '/catalogo/proveedores': typeof CatalogoProveedoresRoute
   '/compras/$id': typeof ComprasIdRoute
   '/compras/nueva': typeof ComprasNuevaRoute
+  '/inventario/kardex': typeof InventarioKardexRoute
+  '/inventario/lotes': typeof InventarioLotesRoute
+  '/inventario/stock': typeof InventarioStockRoute
+  '/ventas/clientes': typeof VentasClientesRoute
+  '/ventas/cobranzas': typeof VentasCobranzasRoute
+  '/ventas/mostrador': typeof VentasMostradorRoute
+  '/ventas/tablero': typeof VentasTableroRoute
+  '/catalogo': typeof CatalogoIndexRoute
   '/compras': typeof ComprasIndexRoute
+  '/inventario': typeof InventarioIndexRoute
+  '/ventas': typeof VentasIndexRoute
+  '/ventas/pedidos/nuevo': typeof VentasPedidosNuevoRoute
+  '/ventas/pedidos': typeof VentasPedidosIndexRoute
+  '/ventas/pedidos/$id/editar': typeof VentasPedidosIdEditarRoute
+  '/ventas/pedidos/$id': typeof VentasPedidosIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/catalogo': typeof CatalogoRouteWithChildren
   '/categorias': typeof CategoriasRoute
-  '/inventario': typeof InventarioRoute
+  '/inventario': typeof InventarioRouteWithChildren
   '/productos': typeof ProductosRoute
   '/proveedores': typeof ProveedoresRoute
+  '/ventas': typeof VentasRouteWithChildren
+  '/catalogo/categorias': typeof CatalogoCategoriasRoute
+  '/catalogo/productos': typeof CatalogoProductosRoute
+  '/catalogo/proveedores': typeof CatalogoProveedoresRoute
   '/compras/$id': typeof ComprasIdRoute
   '/compras/nueva': typeof ComprasNuevaRoute
+  '/inventario/kardex': typeof InventarioKardexRoute
+  '/inventario/lotes': typeof InventarioLotesRoute
+  '/inventario/stock': typeof InventarioStockRoute
+  '/ventas/clientes': typeof VentasClientesRoute
+  '/ventas/cobranzas': typeof VentasCobranzasRoute
+  '/ventas/mostrador': typeof VentasMostradorRoute
+  '/ventas/tablero': typeof VentasTableroRoute
+  '/catalogo/': typeof CatalogoIndexRoute
   '/compras/': typeof ComprasIndexRoute
+  '/inventario/': typeof InventarioIndexRoute
+  '/ventas/': typeof VentasIndexRoute
+  '/ventas/pedidos/nuevo': typeof VentasPedidosNuevoRoute
+  '/ventas/pedidos/': typeof VentasPedidosIndexRoute
+  '/ventas/pedidos/$id/editar': typeof VentasPedidosIdEditarRoute
+  '/ventas/pedidos/$id/': typeof VentasPedidosIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/catalogo'
     | '/categorias'
     | '/inventario'
     | '/productos'
     | '/proveedores'
+    | '/ventas'
+    | '/catalogo/categorias'
+    | '/catalogo/productos'
+    | '/catalogo/proveedores'
     | '/compras/$id'
     | '/compras/nueva'
+    | '/inventario/kardex'
+    | '/inventario/lotes'
+    | '/inventario/stock'
+    | '/ventas/clientes'
+    | '/ventas/cobranzas'
+    | '/ventas/mostrador'
+    | '/ventas/tablero'
+    | '/catalogo/'
     | '/compras/'
+    | '/inventario/'
+    | '/ventas/'
+    | '/ventas/pedidos/nuevo'
+    | '/ventas/pedidos/'
+    | '/ventas/pedidos/$id/editar'
+    | '/ventas/pedidos/$id/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/categorias'
-    | '/inventario'
     | '/productos'
     | '/proveedores'
+    | '/catalogo/categorias'
+    | '/catalogo/productos'
+    | '/catalogo/proveedores'
     | '/compras/$id'
     | '/compras/nueva'
+    | '/inventario/kardex'
+    | '/inventario/lotes'
+    | '/inventario/stock'
+    | '/ventas/clientes'
+    | '/ventas/cobranzas'
+    | '/ventas/mostrador'
+    | '/ventas/tablero'
+    | '/catalogo'
     | '/compras'
+    | '/inventario'
+    | '/ventas'
+    | '/ventas/pedidos/nuevo'
+    | '/ventas/pedidos'
+    | '/ventas/pedidos/$id/editar'
+    | '/ventas/pedidos/$id'
   id:
     | '__root__'
     | '/'
+    | '/catalogo'
     | '/categorias'
     | '/inventario'
     | '/productos'
     | '/proveedores'
+    | '/ventas'
+    | '/catalogo/categorias'
+    | '/catalogo/productos'
+    | '/catalogo/proveedores'
     | '/compras/$id'
     | '/compras/nueva'
+    | '/inventario/kardex'
+    | '/inventario/lotes'
+    | '/inventario/stock'
+    | '/ventas/clientes'
+    | '/ventas/cobranzas'
+    | '/ventas/mostrador'
+    | '/ventas/tablero'
+    | '/catalogo/'
     | '/compras/'
+    | '/inventario/'
+    | '/ventas/'
+    | '/ventas/pedidos/nuevo'
+    | '/ventas/pedidos/'
+    | '/ventas/pedidos/$id/editar'
+    | '/ventas/pedidos/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CatalogoRoute: typeof CatalogoRouteWithChildren
   CategoriasRoute: typeof CategoriasRoute
-  InventarioRoute: typeof InventarioRoute
+  InventarioRoute: typeof InventarioRouteWithChildren
   ProductosRoute: typeof ProductosRoute
   ProveedoresRoute: typeof ProveedoresRoute
+  VentasRoute: typeof VentasRouteWithChildren
   ComprasIdRoute: typeof ComprasIdRoute
   ComprasNuevaRoute: typeof ComprasNuevaRoute
   ComprasIndexRoute: typeof ComprasIndexRoute
@@ -141,6 +365,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalogo': {
+      id: '/catalogo'
+      path: '/catalogo'
+      fullPath: '/catalogo'
+      preLoaderRoute: typeof CatalogoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/categorias': {
@@ -171,6 +402,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProveedoresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ventas': {
+      id: '/ventas'
+      path: '/ventas'
+      fullPath: '/ventas'
+      preLoaderRoute: typeof VentasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalogo/': {
+      id: '/catalogo/'
+      path: '/'
+      fullPath: '/catalogo/'
+      preLoaderRoute: typeof CatalogoIndexRouteImport
+      parentRoute: typeof CatalogoRoute
+    }
+    '/catalogo/categorias': {
+      id: '/catalogo/categorias'
+      path: '/categorias'
+      fullPath: '/catalogo/categorias'
+      preLoaderRoute: typeof CatalogoCategoriasRouteImport
+      parentRoute: typeof CatalogoRoute
+    }
+    '/catalogo/productos': {
+      id: '/catalogo/productos'
+      path: '/productos'
+      fullPath: '/catalogo/productos'
+      preLoaderRoute: typeof CatalogoProductosRouteImport
+      parentRoute: typeof CatalogoRoute
+    }
+    '/catalogo/proveedores': {
+      id: '/catalogo/proveedores'
+      path: '/proveedores'
+      fullPath: '/catalogo/proveedores'
+      preLoaderRoute: typeof CatalogoProveedoresRouteImport
+      parentRoute: typeof CatalogoRoute
+    }
     '/compras/': {
       id: '/compras/'
       path: '/compras'
@@ -192,15 +458,171 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComprasNuevaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/inventario/': {
+      id: '/inventario/'
+      path: '/'
+      fullPath: '/inventario/'
+      preLoaderRoute: typeof InventarioIndexRouteImport
+      parentRoute: typeof InventarioRoute
+    }
+    '/inventario/kardex': {
+      id: '/inventario/kardex'
+      path: '/kardex'
+      fullPath: '/inventario/kardex'
+      preLoaderRoute: typeof InventarioKardexRouteImport
+      parentRoute: typeof InventarioRoute
+    }
+    '/inventario/lotes': {
+      id: '/inventario/lotes'
+      path: '/lotes'
+      fullPath: '/inventario/lotes'
+      preLoaderRoute: typeof InventarioLotesRouteImport
+      parentRoute: typeof InventarioRoute
+    }
+    '/inventario/stock': {
+      id: '/inventario/stock'
+      path: '/stock'
+      fullPath: '/inventario/stock'
+      preLoaderRoute: typeof InventarioStockRouteImport
+      parentRoute: typeof InventarioRoute
+    }
+    '/ventas/': {
+      id: '/ventas/'
+      path: '/'
+      fullPath: '/ventas/'
+      preLoaderRoute: typeof VentasIndexRouteImport
+      parentRoute: typeof VentasRoute
+    }
+    '/ventas/clientes': {
+      id: '/ventas/clientes'
+      path: '/clientes'
+      fullPath: '/ventas/clientes'
+      preLoaderRoute: typeof VentasClientesRouteImport
+      parentRoute: typeof VentasRoute
+    }
+    '/ventas/cobranzas': {
+      id: '/ventas/cobranzas'
+      path: '/cobranzas'
+      fullPath: '/ventas/cobranzas'
+      preLoaderRoute: typeof VentasCobranzasRouteImport
+      parentRoute: typeof VentasRoute
+    }
+    '/ventas/mostrador': {
+      id: '/ventas/mostrador'
+      path: '/mostrador'
+      fullPath: '/ventas/mostrador'
+      preLoaderRoute: typeof VentasMostradorRouteImport
+      parentRoute: typeof VentasRoute
+    }
+    '/ventas/tablero': {
+      id: '/ventas/tablero'
+      path: '/tablero'
+      fullPath: '/ventas/tablero'
+      preLoaderRoute: typeof VentasTableroRouteImport
+      parentRoute: typeof VentasRoute
+    }
+    '/ventas/pedidos/': {
+      id: '/ventas/pedidos/'
+      path: '/pedidos'
+      fullPath: '/ventas/pedidos/'
+      preLoaderRoute: typeof VentasPedidosIndexRouteImport
+      parentRoute: typeof VentasRoute
+    }
+    '/ventas/pedidos/nuevo': {
+      id: '/ventas/pedidos/nuevo'
+      path: '/pedidos/nuevo'
+      fullPath: '/ventas/pedidos/nuevo'
+      preLoaderRoute: typeof VentasPedidosNuevoRouteImport
+      parentRoute: typeof VentasRoute
+    }
+    '/ventas/pedidos/$id/': {
+      id: '/ventas/pedidos/$id/'
+      path: '/pedidos/$id'
+      fullPath: '/ventas/pedidos/$id/'
+      preLoaderRoute: typeof VentasPedidosIdIndexRouteImport
+      parentRoute: typeof VentasRoute
+    }
+    '/ventas/pedidos/$id/editar': {
+      id: '/ventas/pedidos/$id/editar'
+      path: '/pedidos/$id/editar'
+      fullPath: '/ventas/pedidos/$id/editar'
+      preLoaderRoute: typeof VentasPedidosIdEditarRouteImport
+      parentRoute: typeof VentasRoute
+    }
   }
 }
 
+interface CatalogoRouteChildren {
+  CatalogoCategoriasRoute: typeof CatalogoCategoriasRoute
+  CatalogoProductosRoute: typeof CatalogoProductosRoute
+  CatalogoProveedoresRoute: typeof CatalogoProveedoresRoute
+  CatalogoIndexRoute: typeof CatalogoIndexRoute
+}
+
+const CatalogoRouteChildren: CatalogoRouteChildren = {
+  CatalogoCategoriasRoute: CatalogoCategoriasRoute,
+  CatalogoProductosRoute: CatalogoProductosRoute,
+  CatalogoProveedoresRoute: CatalogoProveedoresRoute,
+  CatalogoIndexRoute: CatalogoIndexRoute,
+}
+
+const CatalogoRouteWithChildren = CatalogoRoute._addFileChildren(
+  CatalogoRouteChildren,
+)
+
+interface InventarioRouteChildren {
+  InventarioKardexRoute: typeof InventarioKardexRoute
+  InventarioLotesRoute: typeof InventarioLotesRoute
+  InventarioStockRoute: typeof InventarioStockRoute
+  InventarioIndexRoute: typeof InventarioIndexRoute
+}
+
+const InventarioRouteChildren: InventarioRouteChildren = {
+  InventarioKardexRoute: InventarioKardexRoute,
+  InventarioLotesRoute: InventarioLotesRoute,
+  InventarioStockRoute: InventarioStockRoute,
+  InventarioIndexRoute: InventarioIndexRoute,
+}
+
+const InventarioRouteWithChildren = InventarioRoute._addFileChildren(
+  InventarioRouteChildren,
+)
+
+interface VentasRouteChildren {
+  VentasClientesRoute: typeof VentasClientesRoute
+  VentasCobranzasRoute: typeof VentasCobranzasRoute
+  VentasMostradorRoute: typeof VentasMostradorRoute
+  VentasTableroRoute: typeof VentasTableroRoute
+  VentasIndexRoute: typeof VentasIndexRoute
+  VentasPedidosNuevoRoute: typeof VentasPedidosNuevoRoute
+  VentasPedidosIndexRoute: typeof VentasPedidosIndexRoute
+  VentasPedidosIdEditarRoute: typeof VentasPedidosIdEditarRoute
+  VentasPedidosIdIndexRoute: typeof VentasPedidosIdIndexRoute
+}
+
+const VentasRouteChildren: VentasRouteChildren = {
+  VentasClientesRoute: VentasClientesRoute,
+  VentasCobranzasRoute: VentasCobranzasRoute,
+  VentasMostradorRoute: VentasMostradorRoute,
+  VentasTableroRoute: VentasTableroRoute,
+  VentasIndexRoute: VentasIndexRoute,
+  VentasPedidosNuevoRoute: VentasPedidosNuevoRoute,
+  VentasPedidosIndexRoute: VentasPedidosIndexRoute,
+  VentasPedidosIdEditarRoute: VentasPedidosIdEditarRoute,
+  VentasPedidosIdIndexRoute: VentasPedidosIdIndexRoute,
+}
+
+const VentasRouteWithChildren =
+  VentasRoute._addFileChildren(VentasRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CatalogoRoute: CatalogoRouteWithChildren,
   CategoriasRoute: CategoriasRoute,
-  InventarioRoute: InventarioRoute,
+  InventarioRoute: InventarioRouteWithChildren,
   ProductosRoute: ProductosRoute,
   ProveedoresRoute: ProveedoresRoute,
+  VentasRoute: VentasRouteWithChildren,
   ComprasIdRoute: ComprasIdRoute,
   ComprasNuevaRoute: ComprasNuevaRoute,
   ComprasIndexRoute: ComprasIndexRoute,

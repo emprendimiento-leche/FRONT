@@ -60,7 +60,7 @@ export function ProductosPage() {
       col.accessor('stockMinimo', {
         header: () => <span className="block text-right">Stock mín.</span>,
         cell: (c) => (
-          <span className="block text-right tabular-nums">
+          <span className="block text-right whitespace-nowrap tabular-nums">
             {formatCantidad(c.getValue(), c.row.original.unidad)}
           </span>
         ),
@@ -68,7 +68,9 @@ export function ProductosPage() {
       col.accessor('precioVenta', {
         header: () => <span className="block text-right">Precio</span>,
         cell: (c) => (
-          <span className="block text-right tabular-nums">{formatSoles(c.getValue())}</span>
+          <span className="block text-right whitespace-nowrap tabular-nums">
+            {formatSoles(c.getValue())}
+          </span>
         ),
       }),
       col.accessor('activo', {
@@ -103,7 +105,7 @@ export function ProductosPage() {
 
   return (
     <>
-      <PageHeader titulo="Productos" descripcion="Catálogo con precios en soles.">
+      <PageHeader descripcion="Catálogo con precios en soles.">
         <SoloRol roles={['admin']}>
           <Button onClick={() => setFormulario('nuevo')}>
             <Plus aria-hidden /> Nuevo producto

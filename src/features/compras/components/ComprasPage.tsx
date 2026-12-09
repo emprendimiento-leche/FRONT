@@ -111,8 +111,12 @@ export function ComprasPage() {
                     </td>
                     <td className="px-3 py-2">{c.proveedorNombre}</td>
                     <td className="px-3 py-2">{c.numeroDocumento ?? '—'}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{c.itemsCount}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">{formatSoles(c.total)}</td>
+                    <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
+                      {c.itemsCount}
+                    </td>
+                    <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
+                      {formatSoles(c.total)}
+                    </td>
                     <td className="px-3 py-2">
                       <EstadoCompraBadge estado={c.estado} />
                     </td>

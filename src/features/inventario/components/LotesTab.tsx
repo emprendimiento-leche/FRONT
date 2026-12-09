@@ -74,7 +74,7 @@ export function LotesTab() {
                   <tr key={l.id}>
                     <td className="px-3 py-2 font-mono text-xs">{l.codigoLote}</td>
                     <td className="px-3 py-2">{l.productoNombre}</td>
-                    <td className="px-3 py-2 text-right tabular-nums">
+                    <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
                       {formatCantidad(l.cantidadActual, l.unidad)} /{' '}
                       {formatCantidad(l.cantidadInicial, l.unidad)}
                     </td>

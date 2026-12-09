@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { ProductosPage } from '@/features/productos/components/ProductosPage';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/productos')({ component: ProductosPage });
+// Ruta antigua: se conserva para no romper marcadores.
+export const Route = createFileRoute('/productos')({
+  beforeLoad: () => {
+    throw redirect({ to: '/catalogo/productos', replace: true });
+  },
+});

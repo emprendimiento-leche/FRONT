@@ -18,7 +18,7 @@ export function CategoriasPage() {
 
   return (
     <>
-      <PageHeader titulo="Categorías" descripcion="Agrupa los productos del catálogo.">
+      <PageHeader descripcion="Agrupa los productos del catálogo.">
         <SoloRol roles={['admin']}>
           <Button onClick={() => setFormulario('nueva')}>
             <Plus aria-hidden /> Nueva categoría

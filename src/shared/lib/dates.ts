@@ -25,3 +25,12 @@ export function textoVencimiento(dias: number): string {
   const plural = n === 1 ? 'día' : 'días';
   return dias > 0 ? `en ${n} ${plural}` : `vencido hace ${n} ${plural}`;
 }
+
+/** Antigüedad corta de un instante: "hace 5 min", "hace 3 h", "hace 2 d". */
+export function antiguedad(iso: string, ahora: number = Date.now()): string {
+  const min = Math.max(0, Math.floor((ahora - new Date(iso).getTime()) / 60_000));
+  if (min < 1) return 'ahora';
+  if (min < 60) return `hace ${min} min`;
+  if (min < 60 * 24) return `hace ${Math.floor(min / 60)} h`;
+  return `hace ${Math.floor(min / (60 * 24))} d`;
+}

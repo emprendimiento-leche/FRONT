@@ -2,15 +2,13 @@ import { Link } from '@tanstack/react-router';
 import {
   BarChart3,
   Boxes,
-  ClipboardList,
   Home,
   type LucideIcon,
   Menu,
   Package,
   Receipt,
   Settings,
-  Tags,
-  Truck,
+  ShoppingCart,
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { useMe } from '@/features/auth/hooks/useMe';
@@ -26,16 +24,14 @@ type Item =
   | {
       label: string;
       icon: LucideIcon;
-      to: '/' | '/productos' | '/categorias' | '/proveedores' | '/compras' | '/inventario';
+      to: '/' | '/ventas' | '/catalogo' | '/compras' | '/inventario';
     }
   | { label: string; icon: LucideIcon; to?: undefined };
 
 const ITEMS: Item[] = [
   { label: 'Inicio', icon: Home, to: '/' },
-  { label: 'Pedidos', icon: ClipboardList },
-  { label: 'Productos', icon: Package, to: '/productos' },
-  { label: 'Categorías', icon: Tags, to: '/categorias' },
-  { label: 'Proveedores', icon: Truck, to: '/proveedores' },
+  { label: 'Ventas', icon: ShoppingCart, to: '/ventas' },
+  { label: 'Catálogo', icon: Package, to: '/catalogo' },
   { label: 'Compras', icon: Receipt, to: '/compras' },
   { label: 'Inventario', icon: Boxes, to: '/inventario' },
   { label: 'Reportes', icon: BarChart3 },

@@ -100,10 +100,10 @@ export function KardexTab({
                     <td className="px-3 py-2 whitespace-nowrap">{formatFecha(m.fecha)}</td>
                     <td className="px-3 py-2">{TIPO_LABEL[m.tipo] ?? m.tipo}</td>
                     <td className="px-3 py-2 font-mono text-xs">{m.codigoLote}</td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-3 py-2 text-right whitespace-nowrap">
                       <Cantidad m={m} unidad={unidad} />
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
+                    <td className="px-3 py-2 text-right whitespace-nowrap tabular-nums">
                       {formatCantidad(m.saldo, unidad)}
                     </td>
                     <td className="px-3 py-2">{m.usuarioNombre}</td>

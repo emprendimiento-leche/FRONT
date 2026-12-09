@@ -73,7 +73,7 @@ export function ProveedoresPage() {
 
   return (
     <>
-      <PageHeader titulo="Proveedores" descripcion="Contactos de quienes nos abastecen.">
+      <PageHeader descripcion="Contactos de quienes nos abastecen.">
         <SoloRol roles={['admin']}>
           <Button onClick={() => setFormulario('nuevo')}>
             <Plus aria-hidden /> Nuevo proveedor

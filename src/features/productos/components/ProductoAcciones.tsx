@@ -1,10 +1,21 @@
 import { Link } from '@tanstack/react-router';
-import { History, Pencil, Power, Tag } from 'lucide-react';
+import { History, Pencil, Power, PowerOff, Tag } from 'lucide-react';
+import { useState } from 'react';
 import { SoloRol } from '@/features/auth/components/SoloRol';
-import { ConfirmarDesactivacion } from '@/shared/components/ConfirmarDesactivacion';
+import { ConfirmarDesactivacionDialog } from '@/shared/components/ConfirmarDesactivacion';
+import { MenuAcciones } from '@/shared/components/MenuAcciones';
 import { Button } from '@/shared/ui/button';
+import { DropdownMenuItem } from '@/shared/ui/dropdown-menu';
 import type { Producto } from '../api/productos';
 import { useActualizarProducto } from '../hooks/useProductos';
+
+const itemKardex = (producto: Producto) => (
+  <DropdownMenuItem asChild>
+    <Link to="/inventario/kardex" search={{ producto: producto.id }}>
+      <History aria-hidden /> Ver kardex
+    </Link>
+  </DropdownMenuItem>
+);
 
 export function ProductoAcciones({
   producto,
@@ -16,6 +27,7 @@ export function ProductoAcciones({
   onPrecio: (p: Producto) => void;
 }) {
   const actualizar = useActualizarProducto();
+  const [confirmando, setConfirmando] = useState(false);
   const cambiarEstado = () =>
     actualizar.mutate({
       id: producto.id,
@@ -23,31 +35,42 @@ export function ProductoAcciones({
       mensaje: producto.activo ? 'Producto desactivado' : 'Producto activado',
     });
   return (
-    <div className="flex flex-wrap gap-1 md:flex-nowrap md:whitespace-nowrap">
-      <Button variant="ghost" size="sm" asChild>
-        <Link to="/inventario" search={{ tab: 'kardex', producto: producto.id }}>
-          <History aria-hidden /> Ver kardex
-        </Link>
-      </Button>
-      <SoloRol roles={['admin']}>
+    <div className="flex items-center gap-1 md:whitespace-nowrap">
+      <SoloRol
+        roles={['admin']}
+        fallback={
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/inventario/kardex" search={{ producto: producto.id }}>
+              <History aria-hidden /> Ver kardex
+            </Link>
+          </Button>
+        }
+      >
         <Button variant="ghost" size="sm" onClick={() => onEditar(producto)}>
           <Pencil aria-hidden /> Editar
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => onPrecio(producto)}>
-          <Tag aria-hidden /> Cambiar precio
-        </Button>
-        {producto.activo ? (
-          <ConfirmarDesactivacion
-            entidad="el producto"
-            nombre={producto.nombre}
-            onConfirm={cambiarEstado}
-            disabled={actualizar.isPending}
-          />
-        ) : (
-          <Button variant="ghost" size="sm" onClick={cambiarEstado} disabled={actualizar.isPending}>
-            <Power aria-hidden /> Activar
-          </Button>
-        )}
+        <MenuAcciones label={`Más acciones de ${producto.nombre}`}>
+          <DropdownMenuItem onSelect={() => onPrecio(producto)}>
+            <Tag aria-hidden /> Cambiar precio
+          </DropdownMenuItem>
+          {itemKardex(producto)}
+          {producto.activo ? (
+            <DropdownMenuItem variant="destructive" onSelect={() => setConfirmando(true)}>
+              <PowerOff aria-hidden /> Desactivar
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem onSelect={cambiarEstado} disabled={actualizar.isPending}>
+              <Power aria-hidden /> Activar
+            </DropdownMenuItem>
+          )}
+        </MenuAcciones>
+        <ConfirmarDesactivacionDialog
+          entidad="el producto"
+          nombre={producto.nombre}
+          open={confirmando}
+          onOpenChange={setConfirmando}
+          onConfirm={cambiarEstado}
+        />
       </SoloRol>
     </div>
   );

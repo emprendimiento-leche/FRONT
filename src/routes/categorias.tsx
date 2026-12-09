@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { CategoriasPage } from '@/features/categorias/components/CategoriasPage';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/categorias')({ component: CategoriasPage });
+// Ruta antigua: se conserva para no romper marcadores.
+export const Route = createFileRoute('/categorias')({
+  beforeLoad: () => {
+    throw redirect({ to: '/catalogo/categorias', replace: true });
+  },
+});
