@@ -38,13 +38,13 @@ export function ResponsiveModal({ open, onOpenChange, title, description, childr
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom" className="max-h-[92dvh] overflow-y-auto rounded-t-xl">
-        <SheetHeader>
+        <SheetHeader className="pr-12">
           <SheetTitle>{title}</SheetTitle>
           <SheetDescription className={description ? undefined : 'sr-only'}>
             {description ?? title}
           </SheetDescription>
         </SheetHeader>
-        <div className="px-4 pb-6">{children}</div>
+        <div className="px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">{children}</div>
       </SheetContent>
     </Sheet>
   );

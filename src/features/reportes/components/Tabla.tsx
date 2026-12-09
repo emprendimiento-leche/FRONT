@@ -29,10 +29,9 @@ export function Tabla({
         ? 'max-sm:justify-start max-sm:text-left max-sm:font-semibold'
         : 'before:text-left before:font-normal before:text-muted-foreground before:content-[attr(data-label)] sm:before:content-none',
     );
-  const bloque = 'max-sm:block';
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
-      <table className={cn('w-full text-sm', bloque)}>
+      <table className={cn('w-full text-sm', 'max-sm:block')}>
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-muted/60 text-muted-foreground max-sm:hidden">
           <tr>
@@ -47,7 +46,7 @@ export function Tabla({
             ))}
           </tr>
         </thead>
-        <tbody className={cn('divide-y', bloque)}>
+        <tbody className={cn('divide-y', 'max-sm:block')}>
           {filas.map((f) => (
             <tr key={f.key} className="max-sm:block max-sm:px-3 max-sm:py-2.5">
               {f.celdas.map((c, i) => (
@@ -60,7 +59,7 @@ export function Tabla({
           ))}
         </tbody>
         {pie && (
-          <tfoot className={cn('border-t-2 bg-muted/40 font-semibold', bloque)}>
+          <tfoot className={cn('border-t-2 bg-muted/40 font-semibold', 'max-sm:block')}>
             <tr className="max-sm:block max-sm:px-3 max-sm:py-2.5">
               {pie.map((c, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: columnas fijas

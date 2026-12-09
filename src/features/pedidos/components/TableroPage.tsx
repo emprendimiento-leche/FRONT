@@ -142,7 +142,9 @@ export function TableroPage() {
             checked={conCancelados}
             onCheckedChange={(c) => setConCancelados(c === true)}
           />
-          <Label htmlFor="ver-cancelados">Ver cancelados de hoy</Label>
+          <Label htmlFor="ver-cancelados" className="min-h-11 flex-1 cursor-pointer">
+            Ver cancelados de hoy
+          </Label>
         </div>
       </div>
 

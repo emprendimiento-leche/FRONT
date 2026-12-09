@@ -138,7 +138,7 @@ function Grupo({ grupo: g }: { grupo: GrupoCobranza }) {
                         </span>
                       </span>
                     </span>
-                    <span className="text-right tabular-nums">
+                    <span className="shrink-0 text-right whitespace-nowrap tabular-nums">
                       <span className="block font-semibold">{formatSoles(p.saldo)}</span>
                       <span className="block text-xs text-muted-foreground">
                         de {formatSoles(p.total)}
