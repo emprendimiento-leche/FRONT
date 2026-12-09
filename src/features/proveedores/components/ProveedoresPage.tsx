@@ -1,5 +1,5 @@
 import { Mail, Pencil, Phone, Plus, Power } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SoloRol } from '@/features/auth/components/SoloRol';
 import { Buscador } from '@/shared/components/Buscador';
 import { CargarMas } from '@/shared/components/CargarMas';
@@ -58,10 +58,18 @@ function Acciones({ p, onEditar }: { p: Proveedor; onEditar: (p: Proveedor) => v
   );
 }
 
-export function ProveedoresPage() {
-  const [busqueda, setBusqueda] = useState('');
+export function ProveedoresPage({ qInicial }: { qInicial?: string | undefined }) {
+  const [busqueda, setBusqueda] = useState(qInicial ?? '');
   const [estado, setEstado] = useState<string | undefined>();
   const [formulario, setFormulario] = useState<Proveedor | 'nuevo' | null>(null);
+
+  // Llegar desde el aviso "ya registrado" del formulario: filtra y cierra el modal.
+  useEffect(() => {
+    if (qInicial) {
+      setBusqueda(qInicial);
+      setFormulario(null);
+    }
+  }, [qInicial]);
 
   const q = useDebouncedValue(busqueda.trim(), 300);
   const query = useProveedores({
@@ -70,15 +78,18 @@ export function ProveedoresPage() {
   });
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const hayFiltros = Boolean(q || estado);
+  const sinDatos = !query.isPending && !query.isError && items.length === 0 && !hayFiltros;
 
   return (
     <>
       <PageHeader descripcion="Contactos de quienes nos abastecen.">
-        <SoloRol roles={['admin']}>
-          <Button onClick={() => setFormulario('nuevo')}>
-            <Plus aria-hidden /> Nuevo proveedor
-          </Button>
-        </SoloRol>
+        {!sinDatos && (
+          <SoloRol roles={['admin']}>
+            <Button onClick={() => setFormulario('nuevo')}>
+              <Plus aria-hidden /> Nuevo proveedor
+            </Button>
+          </SoloRol>
+        )}
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -106,7 +117,15 @@ export function ProveedoresPage() {
           descripcion={
             hayFiltros ? 'Prueba con otra búsqueda.' : 'Registra el primero para empezar.'
           }
-        />
+        >
+          {sinDatos && (
+            <SoloRol roles={['admin']}>
+              <Button onClick={() => setFormulario('nuevo')}>
+                <Plus aria-hidden /> Nuevo proveedor
+              </Button>
+            </SoloRol>
+          )}
+        </EstadoVacio>
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">

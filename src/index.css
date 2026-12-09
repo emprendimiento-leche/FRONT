@@ -26,13 +26,18 @@
   --destructive: oklch(0.5 0.19 27);
   --success: oklch(0.45 0.1 150);
   --border: oklch(0.89 0.012 50);
-  --input: oklch(0.8 0.015 50);
+  --input: oklch(0.64 0.02 50);
   --ring: oklch(0.569 0.065 38);
   --chart-1: oklch(0.45 0.049 39);
   --chart-2: oklch(0.569 0.065 38);
   --chart-3: oklch(0.7 0.06 60);
   --chart-4: oklch(0.8 0.05 80);
   --chart-5: oklch(0.6 0.08 150);
+  /* Series de reportes: validadas (tono, croma, separación CVD) contra la superficie de tarjeta. */
+  --viz-1: oklch(0.5 0.11 40);
+  --viz-2: oklch(0.6 0.12 205);
+  --viz-3: oklch(0.6 0.13 78);
+  --viz-4: oklch(0.5 0.13 300);
   --sidebar: oklch(0.96 0.01 55);
   --sidebar-foreground: oklch(0.24 0.02 40);
   --sidebar-primary: oklch(0.45 0.049 39);
@@ -61,7 +66,11 @@
   --destructive: oklch(0.72 0.17 25);
   --success: oklch(0.75 0.12 150);
   --border: oklch(0.36 0.015 40);
-  --input: oklch(0.45 0.02 40);
+  --input: oklch(0.55 0.02 40);
+  --viz-1: oklch(0.7 0.115 45);
+  --viz-2: oklch(0.68 0.1 205);
+  --viz-3: oklch(0.7 0.13 80);
+  --viz-4: oklch(0.68 0.12 300);
   --ring: oklch(0.65 0.06 40);
   --sidebar: oklch(0.23 0.013 40);
   --sidebar-foreground: oklch(0.95 0.008 55);
@@ -103,6 +112,10 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-viz-1: var(--viz-1);
+  --color-viz-2: var(--viz-2);
+  --color-viz-3: var(--viz-3);
+  --color-viz-4: var(--viz-4);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -117,8 +130,13 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    /* Las barras fijas y el encabezado no deben tapar el control enfocado. */
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: 10rem;
+  }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground tabular-nums antialiased;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;

@@ -92,15 +92,18 @@ export function ClientesPage() {
   });
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const hayFiltros = Boolean(q || estado);
+  const sinDatos = !query.isPending && !query.isError && items.length === 0 && !hayFiltros;
 
   return (
     <>
       <PageHeader descripcion="Personas y negocios a quienes les vendes.">
-        <SoloRol roles={['admin', 'ventas']}>
-          <Button onClick={() => setFormulario('nuevo')}>
-            <Plus aria-hidden /> Nuevo cliente
-          </Button>
-        </SoloRol>
+        {!sinDatos && (
+          <SoloRol roles={['admin', 'ventas']}>
+            <Button onClick={() => setFormulario('nuevo')}>
+              <Plus aria-hidden /> Nuevo cliente
+            </Button>
+          </SoloRol>
+        )}
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -132,7 +135,15 @@ export function ClientesPage() {
           descripcion={
             hayFiltros ? 'Prueba con otra búsqueda.' : 'Registra el primero para empezar.'
           }
-        />
+        >
+          {sinDatos && (
+            <SoloRol roles={['admin', 'ventas']}>
+              <Button onClick={() => setFormulario('nuevo')}>
+                <Plus aria-hidden /> Nuevo cliente
+              </Button>
+            </SoloRol>
+          )}
+        </EstadoVacio>
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">

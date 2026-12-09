@@ -15,7 +15,7 @@ const TIPO_LABEL: Record<string, string> = {
   entrada_compra: 'Entrada por compra',
   salida_venta: 'Salida por venta',
   merma: 'Merma',
-  ajuste: 'Ajuste',
+  ajuste: 'Corrección de cantidad',
   anulacion_compra: 'Anulación de compra',
 };
 

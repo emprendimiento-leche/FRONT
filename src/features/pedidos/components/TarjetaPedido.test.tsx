@@ -24,6 +24,7 @@ const base: PedidoTarjeta = {
   createdAt: new Date().toISOString(),
   itemsCount: 1,
   resumen: '2 L Leche fresca',
+  token: 'a1b2c3d4e5f6a1b2c3d4e5f6',
   siguientes: ['confirmado', 'cancelado'],
 };
 

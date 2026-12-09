@@ -61,6 +61,7 @@ export function PedidosPage() {
   const hayFiltros = Object.keys(filtros).length > 0;
   const query = usePedidos(filtros);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
+  const sinDatos = !query.isPending && !query.isError && items.length === 0 && !hayFiltros;
 
   const alternar = (e: EstadoPedido) =>
     setEstados((act) => (act.includes(e) ? act.filter((x) => x !== e) : [...act, e]));
@@ -68,13 +69,15 @@ export function PedidosPage() {
   return (
     <>
       <PageHeader descripcion="Todos los pedidos, con filtros.">
-        <SoloRol roles={['admin', 'ventas']}>
-          <Button asChild>
-            <Link to="/ventas/pedidos/nuevo">
-              <Plus aria-hidden /> Nuevo pedido
-            </Link>
-          </Button>
-        </SoloRol>
+        {!sinDatos && (
+          <SoloRol roles={['admin', 'ventas']}>
+            <Button asChild>
+              <Link to="/ventas/pedidos/nuevo">
+                <Plus aria-hidden /> Nuevo pedido
+              </Link>
+            </Button>
+          </SoloRol>
+        )}
       </PageHeader>
 
       <div className="mb-4 space-y-3">
@@ -161,7 +164,17 @@ export function PedidosPage() {
           descripcion={
             hayFiltros ? 'Prueba con otros filtros.' : 'Registra el primero para empezar.'
           }
-        />
+        >
+          {sinDatos && (
+            <SoloRol roles={['admin', 'ventas']}>
+              <Button asChild>
+                <Link to="/ventas/pedidos/nuevo">
+                  <Plus aria-hidden /> Nuevo pedido
+                </Link>
+              </Button>
+            </SoloRol>
+          )}
+        </EstadoVacio>
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">

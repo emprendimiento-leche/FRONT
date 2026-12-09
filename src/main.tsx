@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import './index.css';
 import '@/shared/lib/zod';
 import { ApiError, errorMessage } from '@/shared/api/client';
+import { AvisoActualizacion } from '@/shared/components/AvisoActualizacion';
 import { Toaster } from '@/shared/ui/sonner';
 import { routeTree } from './routeTree.gen';
 
@@ -37,6 +38,7 @@ createRoot(root).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <AvisoActualizacion />
       <Toaster position="top-center" richColors closeButton />
     </QueryClientProvider>
   </StrictMode>,

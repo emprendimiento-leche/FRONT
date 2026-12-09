@@ -8,11 +8,19 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
-import { ESTADO_LABEL, type EstadoPedido, type TipoEntrega } from '@leche/back/contract';
+import {
+  ESTADO_LABEL,
+  type EstadoPedido,
+  plantillaPara,
+  type TipoEntrega,
+} from '@leche/back/contract';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { Plus, RefreshCw } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { type ComponentProps, useMemo, useState } from 'react';
 import { SoloRol } from '@/features/auth/components/SoloRol';
+import { useMe } from '@/features/auth/hooks/useMe';
+import { BotonWhatsApp } from '@/features/whatsapp/components/BotonWhatsApp';
+import { whatsappDeTarjeta } from '@/features/whatsapp/lib/pedido';
 import { EstadoError, EstadoVacio } from '@/shared/components/Estados';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { useEsEscritorio } from '@/shared/lib/useMediaQuery';
@@ -82,6 +90,7 @@ export function TableroPage() {
         estado: p.estado,
         total: p.total,
         totalPagado: p.totalPagado,
+        whatsapp: whatsappDeTarjeta(p),
       },
       hacia,
     );
@@ -184,7 +193,7 @@ export function TableroPage() {
           <div
             role="tablist"
             aria-label="Estado de los pedidos"
-            className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="mb-3 flex flex-wrap gap-2"
           >
             {columnas.map((e) => {
               const n = porEstado.get(e)?.length ?? 0;
@@ -199,7 +208,7 @@ export function TableroPage() {
                   aria-controls="panel-estado"
                   onClick={() => setMovil(e)}
                   className={cn(
-                    'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
+                    'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
                     activa
                       ? 'border-primary bg-primary text-primary-foreground'
                       : 'bg-card text-foreground',
@@ -223,7 +232,7 @@ export function TableroPage() {
               <EstadoVacio titulo={`Sin pedidos en ${tituloColumna(columnaMovil).toLowerCase()}`} />
             ) : (
               (porEstado.get(columnaMovil) ?? []).map((p) => (
-                <TarjetaPedido
+                <TarjetaTablero
                   key={p.id}
                   pedido={p}
                   onCambiar={cambiar}
@@ -237,6 +246,17 @@ export function TableroPage() {
       {cambio.dialogos}
     </>
   );
+}
+
+/** Tarjeta del tablero con "Avisar por WhatsApp" en su menú (no para bodega ni sin plantilla). */
+function TarjetaTablero(props: ComponentProps<typeof TarjetaPedido>) {
+  const { data: me } = useMe();
+  const clave = plantillaPara(props.pedido.estado);
+  const extras =
+    clave && me && me.rol !== 'bodega' ? (
+      <BotonWhatsApp variante="item" pedido={whatsappDeTarjeta(props.pedido)} clave={clave} />
+    ) : undefined;
+  return <TarjetaPedido {...props} {...(extras ? { extras } : {})} />;
 }
 
 function Columna({
@@ -298,7 +318,7 @@ function TarjetaArrastrable({
   });
   return (
     <div ref={setNodeRef} className={cn(isDragging && 'opacity-40')}>
-      <TarjetaPedido
+      <TarjetaTablero
         pedido={pedido}
         onCambiar={onCambiar}
         disabled={disabled}

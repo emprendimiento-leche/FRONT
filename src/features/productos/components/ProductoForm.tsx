@@ -1,10 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { parseCantidad, UNIDAD_INFO, UNIDADES, type Unidad } from '@leche/back/contract';
-import { Controller, type Resolver, useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { useCategorias } from '@/features/categorias/hooks/useCategorias';
 import '@/shared/lib/zod';
 import { Campo } from '@/shared/components/Campo';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { cantidadATexto } from '@/shared/lib/cantidad';
 import { esSolesValido, solesToCentimos } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/button';
@@ -53,17 +54,18 @@ function validarStock(v: { stockMinimo: string; unidad: Unidad }, ctx: z.Refinem
   }
 }
 
-export const productoFormSchema = camposTexto
-  .extend({
-    precio: z
-      .string()
-      .refine(esSolesValido, 'Ingresa un monto en soles válido, con máximo 2 decimales'),
-  })
-  .superRefine(validarStock);
-const productoEditSchema = camposTexto
-  .extend({ precio: z.string().optional() })
-  .superRefine(validarStock);
-export type ProductoFormValues = z.input<typeof productoFormSchema>;
+/** En edición no hay precio (se cambia aparte): el campo existe pero no se valida. */
+const productoSchema = (editando: boolean) =>
+  camposTexto
+    .extend({
+      precio: editando
+        ? z.string()
+        : z
+            .string()
+            .refine(esSolesValido, 'Ingresa un monto en soles válido, con máximo 2 decimales'),
+    })
+    .superRefine(validarStock);
+export type ProductoFormValues = z.input<ReturnType<typeof productoSchema>>;
 
 const SIN_CATEGORIA = '__ninguna__';
 
@@ -77,9 +79,7 @@ export function ProductoForm({ producto, onDone }: Props) {
 
   const form = useForm<ProductoFormValues>({
     // En edición no hay precio: se cambia aparte, para conservar el historial.
-    resolver: editando
-      ? (zodResolver(productoEditSchema) as unknown as Resolver<ProductoFormValues>)
-      : zodResolver(productoFormSchema),
+    resolver: zodResolver(productoSchema(editando)),
     defaultValues: {
       sku: producto?.sku ?? '',
       codigoBarras: producto?.codigoBarras ?? '',
@@ -111,7 +111,7 @@ export function ProductoForm({ producto, onDone }: Props) {
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
-      <Campo id="sku" label="SKU" error={errors.sku?.message}>
+      <Campo id="sku" label="Código" error={errors.sku?.message}>
         <Input id="sku" autoComplete="off" aria-invalid={!!errors.sku} {...register('sku')} />
       </Campo>
       <Campo id="nombre" label="Nombre" error={errors.nombre?.message}>
@@ -135,7 +135,7 @@ export function ProductoForm({ producto, onDone }: Props) {
                 value={field.value ? String(field.value) : SIN_CATEGORIA}
                 onValueChange={(v) => field.onChange(v === SIN_CATEGORIA ? null : Number(v))}
               >
-                <SelectTrigger id="categoriaId" className="w-full">
+                <SelectTrigger ref={field.ref} id="categoriaId" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -156,7 +156,7 @@ export function ProductoForm({ producto, onDone }: Props) {
             name="unidad"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="unidad" className="w-full">
+                <SelectTrigger ref={field.ref} id="unidad" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -223,9 +223,9 @@ export function ProductoForm({ producto, onDone }: Props) {
         <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={pendiente}>
-          {pendiente ? 'Guardando…' : editando ? 'Guardar cambios' : 'Crear producto'}
-        </Button>
+        <SubmitButton pendiente={pendiente}>
+          {editando ? 'Guardar cambios' : 'Crear producto'}
+        </SubmitButton>
       </div>
     </form>
   );

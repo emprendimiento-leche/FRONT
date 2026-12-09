@@ -6,7 +6,7 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { destinoInventarioLegado, REDIRECCIONES_LEGADAS } from '@/shared/lib/redirects';
 import { ModuleLayout, type ModuleNavItem } from './ModuleNav';
@@ -38,6 +38,25 @@ describe('<ModuleNav>', () => {
     await renderEn('/m/b');
     expect(screen.getByRole('link', { name: 'Beta' }).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('link', { name: 'Alfa' }).getAttribute('aria-current')).toBeNull();
+  });
+});
+
+describe('<ModuleNav> en móvil', () => {
+  it('muestra todas las pestañas, en grilla de 3 columnas y sin scroll oculto', async () => {
+    await renderEn('/m/a');
+    const nav = screen.getByRole('navigation', { name: 'Secciones de Mod' });
+    expect(nav.className).toContain('grid-cols-3');
+    expect(nav.className).not.toContain('overflow-x-auto');
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Alfa', 'Beta']);
+  });
+
+  it('tiene un único h1 y el título de página baja a h2', async () => {
+    await renderEn('/m/a');
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 });
 

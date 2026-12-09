@@ -5,6 +5,7 @@ import { SoloRol } from '@/features/auth/components/SoloRol';
 import { Campo } from '@/shared/components/Campo';
 import { ConfirmarDesactivacion } from '@/shared/components/ConfirmarDesactivacion';
 import { EstadoError, ListaSkeleton } from '@/shared/components/Estados';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { Badge } from '@/shared/ui/badge';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
@@ -67,9 +68,7 @@ function DireccionForm({
         <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={agregar.isPending || actualizar.isPending}>
-          Guardar
-        </Button>
+        <SubmitButton pendiente={agregar.isPending || actualizar.isPending}>Guardar</SubmitButton>
       </div>
     </form>
   );

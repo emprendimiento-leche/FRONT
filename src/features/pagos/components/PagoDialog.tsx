@@ -1,8 +1,9 @@
 import { pagoCreate, saldo, type TipoPago } from '@leche/back/contract';
 import { useState } from 'react';
 import { ResponsiveModal } from '@/shared/components/ResponsiveModal';
+import { SubmitButton } from '@/shared/components/SubmitButton';
+import { enfocarPrimerError } from '@/shared/lib/focus';
 import { centimosToSolesInput, formatSoles } from '@/shared/lib/money';
-import { Button } from '@/shared/ui/button';
 import { useRegistrarPago } from '../hooks/usePagos';
 import { aPagoInput, centimosDe, type LineaPagoValues, lineaPagoVacia } from '../lineaPago';
 import { LineaPago } from './LineaPago';
@@ -51,6 +52,7 @@ function Formulario({
 
   const enviar = (e: React.FormEvent) => {
     e.preventDefault();
+    const formulario = e.currentTarget;
     const monto = centimosDe(linea.monto);
     const nuevos: { monto?: string; referencia?: string } = {};
     if (monto === null) nuevos.monto = 'Ingresa un monto válido, con máximo 2 decimales';
@@ -66,7 +68,10 @@ function Formulario({
       nuevos.referencia = payload.error.issues[0]?.message ?? 'Dato inválido';
     }
     setErrores(nuevos);
-    if (!payload?.success || nuevos.monto) return;
+    if (!payload?.success || nuevos.monto) {
+      enfocarPrimerError(formulario);
+      return;
+    }
     registrar.mutate(payload.data, { onSuccess: onListo });
   };
 
@@ -79,13 +84,9 @@ function Formulario({
         errorMonto={errores.monto}
         errorReferencia={errores.referencia}
       />
-      <Button type="submit" size="lg" className="h-12 w-full" disabled={registrar.isPending}>
-        {registrar.isPending
-          ? 'Guardando…'
-          : tipo === 'pago'
-            ? 'Registrar pago'
-            : 'Registrar devolución'}
-      </Button>
+      <SubmitButton size="lg" className="h-12 w-full" pendiente={registrar.isPending}>
+        {tipo === 'pago' ? 'Registrar pago' : 'Registrar devolución'}
+      </SubmitButton>
     </form>
   );
 }

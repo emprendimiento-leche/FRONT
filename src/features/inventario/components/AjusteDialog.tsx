@@ -8,6 +8,7 @@ import { EstadoError } from '@/shared/components/Estados';
 import { ResponsiveModal } from '@/shared/components/ResponsiveModal';
 import { formatFechaNegocio } from '@/shared/lib/dates';
 import '@/shared/lib/zod';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
@@ -34,7 +35,7 @@ export function AjusteDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="Ajuste de inventario"
-      description="Corrige el stock de un producto y deja el motivo registrado en el kardex."
+      description="Corrige el stock de un producto y deja anotado el motivo en los movimientos."
     >
       {open && <AjusteForm onDone={() => onOpenChange(false)} />}
     </ResponsiveModal>
@@ -145,7 +146,7 @@ function Formulario({
                 resetField('loteId');
               }}
             >
-              <SelectTrigger id="ajuste-producto" className="w-full">
+              <SelectTrigger ref={field.ref} id="ajuste-producto" className="w-full">
                 <SelectValue placeholder="Selecciona un producto" />
               </SelectTrigger>
               <SelectContent>
@@ -169,7 +170,7 @@ function Formulario({
             name="loteId"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="ajuste-lote" className="w-full">
+                <SelectTrigger ref={field.ref} id="ajuste-lote" className="w-full">
                   <SelectValue
                     placeholder={lotes.isPending ? 'Cargando lotes…' : 'Selecciona un lote'}
                   />
@@ -248,9 +249,7 @@ function Formulario({
         <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={registrar.isPending}>
-          {registrar.isPending ? 'Guardando…' : 'Registrar ajuste'}
-        </Button>
+        <SubmitButton pendiente={registrar.isPending}>Registrar ajuste</SubmitButton>
       </div>
     </form>
   );

@@ -23,7 +23,9 @@ import {
 import { subtotalLinea } from '@/features/pedidos/pedidoFormSchema';
 import { useProductosActivos } from '@/features/productos/hooks/useProductos';
 import { ApiError } from '@/shared/api/client';
+import { BarraFija } from '@/shared/components/BarraFija';
 import { EstadoError, ListaSkeleton } from '@/shared/components/Estados';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { formatSoles } from '@/shared/lib/money';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
@@ -319,7 +321,7 @@ function Caja({ productos, onNueva }: { productos: Producto[]; onNueva: () => vo
         </div>
       </div>
 
-      <div className="sticky bottom-0 -mx-4 space-y-2 border-t bg-background/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:rounded-lg md:border md:bg-card">
+      <BarraFija className="space-y-2">
         {aviso && (
           <p role="status" className="text-sm font-medium text-foreground">
             {aviso}
@@ -335,17 +337,19 @@ function Caja({ productos, onNueva }: { productos: Producto[]; onNueva: () => vo
               {formatSoles(total)}
             </span>
           </p>
-          <Button
+          <SubmitButton
             type="button"
             size="lg"
             className="h-14 min-w-44 text-base"
+            pendiente={registrar.isPending}
+            textoPendiente="Registrando…"
             disabled={!puedeCobrar}
             onClick={cobrar}
           >
-            {registrar.isPending ? 'Registrando…' : 'Cobrar y registrar'}
-          </Button>
+            Cobrar y registrar
+          </SubmitButton>
         </div>
-      </div>
+      </BarraFija>
 
       <FaltaStockDialog detalles={faltaStock} onClose={() => setFaltaStock(null)} />
     </div>
@@ -498,7 +502,7 @@ function PantallaExito({ exito, onNueva }: { exito: Exito; onNueva: () => void }
         <h2 className="text-2xl font-semibold" role="status">
           Venta #{exito.id} registrada
         </h2>
-        <p className="text-sm text-muted-foreground">El stock ya se descontó.</p>
+        <p className="text-sm text-muted-foreground">Ya se descontó del inventario.</p>
       </div>
       <dl className="space-y-2 rounded-xl border bg-card p-4 text-left tabular-nums">
         <FilaExito etiqueta="Total" valor={formatSoles(exito.total)} grande />

@@ -48,7 +48,7 @@ export function ProductosPage() {
   const columnas = useMemo(
     () => [
       col.accessor('sku', {
-        header: 'SKU',
+        header: 'Código',
         cell: (c) => <span className="font-mono text-xs whitespace-nowrap">{c.getValue()}</span>,
       }),
       col.accessor('nombre', {
@@ -102,19 +102,26 @@ export function ProductosPage() {
   });
 
   const hayFiltros = Boolean(q || categoriaId || estado);
+  const sinDatos = !query.isPending && !query.isError && items.length === 0 && !hayFiltros;
 
   return (
     <>
       <PageHeader descripcion="Catálogo con precios en soles.">
-        <SoloRol roles={['admin']}>
-          <Button onClick={() => setFormulario('nuevo')}>
-            <Plus aria-hidden /> Nuevo producto
-          </Button>
-        </SoloRol>
+        {!sinDatos && (
+          <SoloRol roles={['admin']}>
+            <Button onClick={() => setFormulario('nuevo')}>
+              <Plus aria-hidden /> Nuevo producto
+            </Button>
+          </SoloRol>
+        )}
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap gap-2">
-        <Buscador value={busqueda} onChange={setBusqueda} placeholder="Buscar por nombre o SKU" />
+        <Buscador
+          value={busqueda}
+          onChange={setBusqueda}
+          placeholder="Buscar por nombre o código"
+        />
         <FiltroSelect
           label="Filtrar por categoría"
           todosLabel="Todas las categorías"
@@ -144,7 +151,15 @@ export function ProductosPage() {
         <EstadoVacio
           titulo={hayFiltros ? 'No hay productos con esos filtros' : 'Aún no hay productos'}
           descripcion={hayFiltros ? 'Prueba con otra búsqueda.' : 'Crea el primero para empezar.'}
-        />
+        >
+          {sinDatos && (
+            <SoloRol roles={['admin']}>
+              <Button onClick={() => setFormulario('nuevo')}>
+                <Plus aria-hidden /> Nuevo producto
+              </Button>
+            </SoloRol>
+          )}
+        </EstadoVacio>
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">

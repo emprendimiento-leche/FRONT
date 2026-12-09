@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { categoriaInput } from '@leche/back/contract';
 import { useForm } from 'react-hook-form';
 import '@/shared/lib/zod';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -55,9 +56,9 @@ export function CategoriaForm({
         <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={crear.isPending || actualizar.isPending}>
+        <SubmitButton pendiente={crear.isPending || actualizar.isPending}>
           {categoria ? 'Guardar' : 'Crear categoría'}
-        </Button>
+        </SubmitButton>
       </div>
     </form>
   );

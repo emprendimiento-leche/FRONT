@@ -24,7 +24,7 @@ type Item =
   | {
       label: string;
       icon: LucideIcon;
-      to: '/' | '/ventas' | '/catalogo' | '/compras' | '/inventario';
+      to: '/' | '/ventas' | '/catalogo' | '/compras' | '/inventario' | '/reportes' | '/admin';
     }
   | { label: string; icon: LucideIcon; to?: undefined };
 
@@ -34,17 +34,18 @@ const ITEMS: Item[] = [
   { label: 'Catálogo', icon: Package, to: '/catalogo' },
   { label: 'Compras', icon: Receipt, to: '/compras' },
   { label: 'Inventario', icon: Boxes, to: '/inventario' },
-  { label: 'Reportes', icon: BarChart3 },
-  { label: 'Administración', icon: Settings },
+  { label: 'Reportes', icon: BarChart3, to: '/reportes' },
+  { label: 'Administración', icon: Settings, to: '/admin' },
 ];
 
 const itemClass =
   'flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors';
 
-function Nav({ onNavigate }: { onNavigate?: () => void }) {
+function Nav({ onNavigate, esAdmin }: { onNavigate?: () => void; esAdmin: boolean }) {
+  const items = ITEMS.filter((i) => i.to !== '/admin' || esAdmin);
   return (
     <nav aria-label="Principal" className="flex flex-col gap-1 p-3">
-      {ITEMS.map(({ label, icon: Icon, to }) =>
+      {items.map(({ label, icon: Icon, to }) =>
         to ? (
           <Link
             key={label}
@@ -91,11 +92,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[16rem_1fr]">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-3 focus:text-sm focus:font-medium focus:text-primary-foreground"
+      >
+        Saltar al contenido
+      </a>
       <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-sidebar md:flex">
         <div className="flex h-14 items-center border-b px-5">
           <Logo />
         </div>
-        <Nav />
+        <Nav esAdmin={me?.rol === 'admin'} />
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -113,7 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </SheetTitle>
                 <SheetDescription className="sr-only">Menú de navegación</SheetDescription>
               </div>
-              <Nav onNavigate={() => setMenuAbierto(false)} />
+              <Nav esAdmin={me?.rol === 'admin'} onNavigate={() => setMenuAbierto(false)} />
             </SheetContent>
           </Sheet>
           <span className="min-w-0 shrink md:hidden">
@@ -135,7 +142,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 md:p-6">{children}</main>
+        <main
+          id="contenido"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 p-4 outline-none md:p-6"
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

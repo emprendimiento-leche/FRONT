@@ -12,7 +12,7 @@ import { useActualizarProducto } from '../hooks/useProductos';
 const itemKardex = (producto: Producto) => (
   <DropdownMenuItem asChild>
     <Link to="/inventario/kardex" search={{ producto: producto.id }}>
-      <History aria-hidden /> Ver kardex
+      <History aria-hidden /> Ver movimientos
     </Link>
   </DropdownMenuItem>
 );
@@ -41,7 +41,7 @@ export function ProductoAcciones({
         fallback={
           <Button variant="ghost" size="sm" asChild>
             <Link to="/inventario/kardex" search={{ producto: producto.id }}>
-              <History aria-hidden /> Ver kardex
+              <History aria-hidden /> Ver movimientos
             </Link>
           </Button>
         }

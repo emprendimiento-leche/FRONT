@@ -18,6 +18,8 @@ import { useProductosActivos } from '@/features/productos/hooks/useProductos';
 import { Campo } from '@/shared/components/Campo';
 import { EstadoError, ListaSkeleton } from '@/shared/components/Estados';
 import '@/shared/lib/zod';
+import { BarraFija } from '@/shared/components/BarraFija';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { centimosToSolesInput, formatSoles } from '@/shared/lib/money';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
@@ -236,6 +238,7 @@ function Formulario({
                 render={({ field }) => (
                   <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger
+                      ref={field.ref}
                       id="direccionSel"
                       className="w-full"
                       aria-invalid={!!errors.direccionSel}
@@ -345,7 +348,7 @@ function Formulario({
         </Campo>
       </div>
 
-      <div className="sticky bottom-0 -mx-4 space-y-2 border-t bg-background/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:rounded-lg md:border md:bg-card">
+      <BarraFija className="space-y-2">
         <dl className="flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-muted-foreground tabular-nums">
           <div className="flex gap-1">
             <dt>Subtotal</dt>
@@ -373,12 +376,12 @@ function Formulario({
             <Button type="button" variant="outline" onClick={onCancelar}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={guardando}>
-              {guardando ? 'Guardando…' : pedido ? 'Guardar cambios' : 'Registrar pedido'}
-            </Button>
+            <SubmitButton pendiente={guardando}>
+              {pedido ? 'Guardar cambios' : 'Registrar pedido'}
+            </SubmitButton>
           </div>
         </div>
-      </div>
+      </BarraFija>
     </form>
   );
 }
@@ -440,6 +443,7 @@ function ItemPedido({
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger
+                  ref={field.ref}
                   id={id('producto')}
                   className="w-full"
                   aria-invalid={!!e?.productoId}

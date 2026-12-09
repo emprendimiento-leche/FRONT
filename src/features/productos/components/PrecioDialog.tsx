@@ -6,6 +6,7 @@ import { EstadoError, EstadoVacio, ListaSkeleton } from '@/shared/components/Est
 import { ResponsiveModal } from '@/shared/components/ResponsiveModal';
 import { formatFecha } from '@/shared/lib/dates';
 import '@/shared/lib/zod';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import {
   centimosToSolesInput,
   esSolesValido,
@@ -80,9 +81,7 @@ function Contenido({ producto, onClose }: { producto: Producto; onClose: () => v
           <Button type="button" variant="outline" onClick={onClose}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={cambiar.isPending}>
-            {cambiar.isPending ? 'Guardando…' : 'Guardar precio'}
-          </Button>
+          <SubmitButton pendiente={cambiar.isPending}>Guardar precio</SubmitButton>
         </div>
       </form>
 

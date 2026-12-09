@@ -1,14 +1,19 @@
 import {
   ESTADO_LABEL,
   type EstadoPedido,
+  plantillaPara,
   requiereNota,
   siguientesEstadosPara,
   type TipoEntrega,
+  telefonoWhatsApp,
 } from '@leche/back/contract';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { fetchConfig } from '@/features/auth/api/auth';
 import { useMe } from '@/features/auth/hooks/useMe';
 import { PagoDialog } from '@/features/pagos/components/PagoDialog';
+import { type PedidoWhatsApp, urlAviso } from '@/features/whatsapp/lib/mensaje';
 import { ApiError } from '@/shared/api/client';
 import { qk } from '@/shared/api/keys';
 import { formatSoles } from '@/shared/lib/money';
@@ -32,6 +37,8 @@ export type PedidoRef = {
   total?: number;
   /** Si es > 0, cancelar exige devolver antes. */
   totalPagado?: number;
+  /** Datos para ofrecer "Avisar por WhatsApp" tras el cambio. */
+  whatsapp?: PedidoWhatsApp;
 };
 type Peticion = { pedido: PedidoRef; hacia: EstadoPedido };
 
@@ -91,8 +98,30 @@ export function useCambioEstado() {
       }
       if (err instanceof ApiError && err.code === 'PEDIDO_CON_PAGOS') setConPagos(v.pedido);
     },
-    onSuccess: (_d, v) => {
-      setMensaje(`Pedido #${v.pedido.id} pasó a ${ESTADO_LABEL[v.hacia]}`);
+    onSuccess: async (_d, v) => {
+      const texto = `Pedido #${v.pedido.id} pasó a ${ESTADO_LABEL[v.hacia]}`;
+      setMensaje(texto);
+      const clave = plantillaPara(v.hacia);
+      const wa = v.pedido.whatsapp;
+      if (!clave || !wa || !telefonoWhatsApp(wa.clienteTelefono)) {
+        toast.success(texto);
+        return;
+      }
+      const config = await qc
+        .ensureQueryData({ queryKey: qk.config, queryFn: fetchConfig, staleTime: 5 * 60_000 })
+        .catch(() => ({}));
+      const url = urlAviso(clave, wa, config);
+      toast.success(texto, {
+        duration: 10_000,
+        ...(url
+          ? {
+              action: {
+                label: 'Avisar por WhatsApp',
+                onClick: () => window.open(url, '_blank', 'noopener'),
+              },
+            }
+          : {}),
+      });
     },
     onSettled: async (_d, _e, v) => {
       await Promise.all([
@@ -123,6 +152,7 @@ export function useCambioEstado() {
     if (!pendiente) return;
     if (tipo === 'nota' && nota.trim() === '') {
       setErrorNota(true);
+      setTimeout(() => document.getElementById('nota-estado')?.focus(), 0);
       return;
     }
     mutacion.mutate({ ...pendiente, ...(nota.trim() ? { nota: nota.trim() } : {}) });
@@ -184,7 +214,8 @@ export function useCambioEstado() {
             <DialogTitle>{titulo}</DialogTitle>
             <DialogDescription>
               {tipo === 'stock' && 'Se descontará el stock de los lotes que vencen primero.'}
-              {tipo === 'cancelar' && 'El pedido dejará de reservar stock. No se puede deshacer.'}
+              {tipo === 'cancelar' &&
+                'Los productos quedarán libres para otros pedidos. No se puede deshacer.'}
               {tipo === 'nota' && 'Indica por qué no se entregó. La nota es obligatoria.'}
             </DialogDescription>
           </DialogHeader>

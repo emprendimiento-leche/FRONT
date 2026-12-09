@@ -1,7 +1,7 @@
 import { type EstadoPedido, hoyLima } from '@leche/back/contract';
 import { Link } from '@tanstack/react-router';
 import { CalendarClock, GripVertical, Phone } from 'lucide-react';
-import type { HTMLAttributes, Ref } from 'react';
+import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import { EstadoPagoBadge } from '@/features/pagos/components/EstadoPagoBadge';
 import { antiguedad, formatFechaNegocio } from '@/shared/lib/dates';
 import { formatSoles } from '@/shared/lib/money';
@@ -16,6 +16,8 @@ type Props = {
   /** Asa de arrastre (solo escritorio). */
   asa?: { ref: Ref<HTMLButtonElement>; props: HTMLAttributes<HTMLButtonElement> };
   className?: string;
+  /** Acciones extra del menú "⋯". */
+  extras?: ReactNode;
 };
 
 function Compromiso({ fecha }: { fecha: string }) {
@@ -37,7 +39,7 @@ function Compromiso({ fecha }: { fecha: string }) {
   );
 }
 
-export function TarjetaPedido({ pedido: p, onCambiar, disabled, asa, className }: Props) {
+export function TarjetaPedido({ pedido: p, onCambiar, disabled, asa, className, extras }: Props) {
   return (
     <article
       aria-label={`Pedido ${p.id}`}
@@ -100,6 +102,7 @@ export function TarjetaPedido({ pedido: p, onCambiar, disabled, asa, className }
           siguientes={p.siguientes}
           disabled={disabled}
           onCambiar={(h) => onCambiar(p, h)}
+          {...(extras ? { extras } : {})}
         />
       )}
     </article>

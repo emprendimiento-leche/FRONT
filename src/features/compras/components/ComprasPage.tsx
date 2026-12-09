@@ -27,17 +27,20 @@ export function ComprasPage() {
   });
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const hayFiltros = Boolean(proveedor || estado);
+  const sinDatos = !query.isPending && !query.isError && items.length === 0 && !hayFiltros;
 
   return (
     <>
       <PageHeader titulo="Compras" descripcion="Ingresos de mercadería de tus proveedores.">
-        <SoloRol roles={['admin', 'bodega']}>
-          <Button asChild>
-            <Link to="/compras/nueva">
-              <Plus aria-hidden /> Nueva compra
-            </Link>
-          </Button>
-        </SoloRol>
+        {!sinDatos && (
+          <SoloRol roles={['admin', 'bodega']}>
+            <Button asChild>
+              <Link to="/compras/nueva">
+                <Plus aria-hidden /> Nueva compra
+              </Link>
+            </Button>
+          </SoloRol>
+        )}
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap gap-2">
@@ -69,8 +72,18 @@ export function ComprasPage() {
       ) : items.length === 0 ? (
         <EstadoVacio
           titulo={hayFiltros ? 'No hay compras con esos filtros' : 'Aún no hay compras'}
-          descripcion={hayFiltros ? 'Prueba con otros filtros.' : 'Registra la primera compra.'}
-        />
+          descripcion={hayFiltros ? 'Prueba con otros filtros.' : 'Registra la primera.'}
+        >
+          {sinDatos && (
+            <SoloRol roles={['admin', 'bodega']}>
+              <Button asChild>
+                <Link to="/compras/nueva">
+                  <Plus aria-hidden /> Nueva compra
+                </Link>
+              </Button>
+            </SoloRol>
+          )}
+        </EstadoVacio>
       ) : (
         <>
           <div className="hidden overflow-x-auto rounded-lg border bg-card md:block">

@@ -10,12 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as CategoriasRouteImport } from './routes/categorias'
 import { Route as InventarioRouteImport } from './routes/inventario'
 import { Route as ProductosRouteImport } from './routes/productos'
 import { Route as ProveedoresRouteImport } from './routes/proveedores'
+import { Route as ReportesRouteImport } from './routes/reportes'
 import { Route as VentasRouteImport } from './routes/ventas'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminActividadRouteImport } from './routes/admin.actividad'
+import { Route as AdminNegocioRouteImport } from './routes/admin.negocio'
+import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
+import { Route as AdminWhatsappRouteImport } from './routes/admin.whatsapp'
 import { Route as CatalogoIndexRouteImport } from './routes/catalogo.index'
 import { Route as CatalogoCategoriasRouteImport } from './routes/catalogo.categorias'
 import { Route as CatalogoProductosRouteImport } from './routes/catalogo.productos'
@@ -27,6 +34,14 @@ import { Route as InventarioIndexRouteImport } from './routes/inventario.index'
 import { Route as InventarioKardexRouteImport } from './routes/inventario.kardex'
 import { Route as InventarioLotesRouteImport } from './routes/inventario.lotes'
 import { Route as InventarioStockRouteImport } from './routes/inventario.stock'
+import { Route as ReportesIndexRouteImport } from './routes/reportes.index'
+import { Route as ReportesCajaRouteImport } from './routes/reportes.caja'
+import { Route as ReportesInventarioRouteImport } from './routes/reportes.inventario'
+import { Route as ReportesPedidosRouteImport } from './routes/reportes.pedidos'
+import { Route as ReportesProductosRouteImport } from './routes/reportes.productos'
+import { Route as ReportesResumenRouteImport } from './routes/reportes.resumen'
+import { Route as ReportesVentasRouteImport } from './routes/reportes.ventas'
+import { Route as SeguimientoTokenRouteImport } from './routes/seguimiento.$token'
 import { Route as VentasIndexRouteImport } from './routes/ventas.index'
 import { Route as VentasClientesRouteImport } from './routes/ventas.clientes'
 import { Route as VentasCobranzasRouteImport } from './routes/ventas.cobranzas'
@@ -40,6 +55,11 @@ import { Route as VentasPedidosIdEditarRouteImport } from './routes/ventas.pedid
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CatalogoRoute = CatalogoRouteImport.update({
@@ -67,10 +87,40 @@ const ProveedoresRoute = ProveedoresRouteImport.update({
   path: '/proveedores',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReportesRoute = ReportesRouteImport.update({
+  id: '/reportes',
+  path: '/reportes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VentasRoute = VentasRouteImport.update({
   id: '/ventas',
   path: '/ventas',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminActividadRoute = AdminActividadRouteImport.update({
+  id: '/actividad',
+  path: '/actividad',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNegocioRoute = AdminNegocioRouteImport.update({
+  id: '/negocio',
+  path: '/negocio',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWhatsappRoute = AdminWhatsappRouteImport.update({
+  id: '/whatsapp',
+  path: '/whatsapp',
+  getParentRoute: () => AdminRoute,
 } as any)
 const CatalogoIndexRoute = CatalogoIndexRouteImport.update({
   id: '/',
@@ -127,6 +177,46 @@ const InventarioStockRoute = InventarioStockRouteImport.update({
   path: '/stock',
   getParentRoute: () => InventarioRoute,
 } as any)
+const ReportesIndexRoute = ReportesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ReportesRoute,
+} as any)
+const ReportesCajaRoute = ReportesCajaRouteImport.update({
+  id: '/caja',
+  path: '/caja',
+  getParentRoute: () => ReportesRoute,
+} as any)
+const ReportesInventarioRoute = ReportesInventarioRouteImport.update({
+  id: '/inventario',
+  path: '/inventario',
+  getParentRoute: () => ReportesRoute,
+} as any)
+const ReportesPedidosRoute = ReportesPedidosRouteImport.update({
+  id: '/pedidos',
+  path: '/pedidos',
+  getParentRoute: () => ReportesRoute,
+} as any)
+const ReportesProductosRoute = ReportesProductosRouteImport.update({
+  id: '/productos',
+  path: '/productos',
+  getParentRoute: () => ReportesRoute,
+} as any)
+const ReportesResumenRoute = ReportesResumenRouteImport.update({
+  id: '/resumen',
+  path: '/resumen',
+  getParentRoute: () => ReportesRoute,
+} as any)
+const ReportesVentasRoute = ReportesVentasRouteImport.update({
+  id: '/ventas',
+  path: '/ventas',
+  getParentRoute: () => ReportesRoute,
+} as any)
+const SeguimientoTokenRoute = SeguimientoTokenRouteImport.update({
+  id: '/seguimiento/$token',
+  path: '/seguimiento/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VentasIndexRoute = VentasIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -175,12 +265,18 @@ const VentasPedidosIdEditarRoute = VentasPedidosIdEditarRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/catalogo': typeof CatalogoRouteWithChildren
   '/categorias': typeof CategoriasRoute
   '/inventario': typeof InventarioRouteWithChildren
   '/productos': typeof ProductosRoute
   '/proveedores': typeof ProveedoresRoute
+  '/reportes': typeof ReportesRouteWithChildren
   '/ventas': typeof VentasRouteWithChildren
+  '/admin/actividad': typeof AdminActividadRoute
+  '/admin/negocio': typeof AdminNegocioRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
+  '/admin/whatsapp': typeof AdminWhatsappRoute
   '/catalogo/categorias': typeof CatalogoCategoriasRoute
   '/catalogo/productos': typeof CatalogoProductosRoute
   '/catalogo/proveedores': typeof CatalogoProveedoresRoute
@@ -189,13 +285,22 @@ export interface FileRoutesByFullPath {
   '/inventario/kardex': typeof InventarioKardexRoute
   '/inventario/lotes': typeof InventarioLotesRoute
   '/inventario/stock': typeof InventarioStockRoute
+  '/reportes/caja': typeof ReportesCajaRoute
+  '/reportes/inventario': typeof ReportesInventarioRoute
+  '/reportes/pedidos': typeof ReportesPedidosRoute
+  '/reportes/productos': typeof ReportesProductosRoute
+  '/reportes/resumen': typeof ReportesResumenRoute
+  '/reportes/ventas': typeof ReportesVentasRoute
+  '/seguimiento/$token': typeof SeguimientoTokenRoute
   '/ventas/clientes': typeof VentasClientesRoute
   '/ventas/cobranzas': typeof VentasCobranzasRoute
   '/ventas/mostrador': typeof VentasMostradorRoute
   '/ventas/tablero': typeof VentasTableroRoute
+  '/admin/': typeof AdminIndexRoute
   '/catalogo/': typeof CatalogoIndexRoute
   '/compras/': typeof ComprasIndexRoute
   '/inventario/': typeof InventarioIndexRoute
+  '/reportes/': typeof ReportesIndexRoute
   '/ventas/': typeof VentasIndexRoute
   '/ventas/pedidos/nuevo': typeof VentasPedidosNuevoRoute
   '/ventas/pedidos/': typeof VentasPedidosIndexRoute
@@ -207,6 +312,10 @@ export interface FileRoutesByTo {
   '/categorias': typeof CategoriasRoute
   '/productos': typeof ProductosRoute
   '/proveedores': typeof ProveedoresRoute
+  '/admin/actividad': typeof AdminActividadRoute
+  '/admin/negocio': typeof AdminNegocioRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
+  '/admin/whatsapp': typeof AdminWhatsappRoute
   '/catalogo/categorias': typeof CatalogoCategoriasRoute
   '/catalogo/productos': typeof CatalogoProductosRoute
   '/catalogo/proveedores': typeof CatalogoProveedoresRoute
@@ -215,13 +324,22 @@ export interface FileRoutesByTo {
   '/inventario/kardex': typeof InventarioKardexRoute
   '/inventario/lotes': typeof InventarioLotesRoute
   '/inventario/stock': typeof InventarioStockRoute
+  '/reportes/caja': typeof ReportesCajaRoute
+  '/reportes/inventario': typeof ReportesInventarioRoute
+  '/reportes/pedidos': typeof ReportesPedidosRoute
+  '/reportes/productos': typeof ReportesProductosRoute
+  '/reportes/resumen': typeof ReportesResumenRoute
+  '/reportes/ventas': typeof ReportesVentasRoute
+  '/seguimiento/$token': typeof SeguimientoTokenRoute
   '/ventas/clientes': typeof VentasClientesRoute
   '/ventas/cobranzas': typeof VentasCobranzasRoute
   '/ventas/mostrador': typeof VentasMostradorRoute
   '/ventas/tablero': typeof VentasTableroRoute
+  '/admin': typeof AdminIndexRoute
   '/catalogo': typeof CatalogoIndexRoute
   '/compras': typeof ComprasIndexRoute
   '/inventario': typeof InventarioIndexRoute
+  '/reportes': typeof ReportesIndexRoute
   '/ventas': typeof VentasIndexRoute
   '/ventas/pedidos/nuevo': typeof VentasPedidosNuevoRoute
   '/ventas/pedidos': typeof VentasPedidosIndexRoute
@@ -231,12 +349,18 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/catalogo': typeof CatalogoRouteWithChildren
   '/categorias': typeof CategoriasRoute
   '/inventario': typeof InventarioRouteWithChildren
   '/productos': typeof ProductosRoute
   '/proveedores': typeof ProveedoresRoute
+  '/reportes': typeof ReportesRouteWithChildren
   '/ventas': typeof VentasRouteWithChildren
+  '/admin/actividad': typeof AdminActividadRoute
+  '/admin/negocio': typeof AdminNegocioRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
+  '/admin/whatsapp': typeof AdminWhatsappRoute
   '/catalogo/categorias': typeof CatalogoCategoriasRoute
   '/catalogo/productos': typeof CatalogoProductosRoute
   '/catalogo/proveedores': typeof CatalogoProveedoresRoute
@@ -245,13 +369,22 @@ export interface FileRoutesById {
   '/inventario/kardex': typeof InventarioKardexRoute
   '/inventario/lotes': typeof InventarioLotesRoute
   '/inventario/stock': typeof InventarioStockRoute
+  '/reportes/caja': typeof ReportesCajaRoute
+  '/reportes/inventario': typeof ReportesInventarioRoute
+  '/reportes/pedidos': typeof ReportesPedidosRoute
+  '/reportes/productos': typeof ReportesProductosRoute
+  '/reportes/resumen': typeof ReportesResumenRoute
+  '/reportes/ventas': typeof ReportesVentasRoute
+  '/seguimiento/$token': typeof SeguimientoTokenRoute
   '/ventas/clientes': typeof VentasClientesRoute
   '/ventas/cobranzas': typeof VentasCobranzasRoute
   '/ventas/mostrador': typeof VentasMostradorRoute
   '/ventas/tablero': typeof VentasTableroRoute
+  '/admin/': typeof AdminIndexRoute
   '/catalogo/': typeof CatalogoIndexRoute
   '/compras/': typeof ComprasIndexRoute
   '/inventario/': typeof InventarioIndexRoute
+  '/reportes/': typeof ReportesIndexRoute
   '/ventas/': typeof VentasIndexRoute
   '/ventas/pedidos/nuevo': typeof VentasPedidosNuevoRoute
   '/ventas/pedidos/': typeof VentasPedidosIndexRoute
@@ -262,12 +395,18 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/catalogo'
     | '/categorias'
     | '/inventario'
     | '/productos'
     | '/proveedores'
+    | '/reportes'
     | '/ventas'
+    | '/admin/actividad'
+    | '/admin/negocio'
+    | '/admin/usuarios'
+    | '/admin/whatsapp'
     | '/catalogo/categorias'
     | '/catalogo/productos'
     | '/catalogo/proveedores'
@@ -276,13 +415,22 @@ export interface FileRouteTypes {
     | '/inventario/kardex'
     | '/inventario/lotes'
     | '/inventario/stock'
+    | '/reportes/caja'
+    | '/reportes/inventario'
+    | '/reportes/pedidos'
+    | '/reportes/productos'
+    | '/reportes/resumen'
+    | '/reportes/ventas'
+    | '/seguimiento/$token'
     | '/ventas/clientes'
     | '/ventas/cobranzas'
     | '/ventas/mostrador'
     | '/ventas/tablero'
+    | '/admin/'
     | '/catalogo/'
     | '/compras/'
     | '/inventario/'
+    | '/reportes/'
     | '/ventas/'
     | '/ventas/pedidos/nuevo'
     | '/ventas/pedidos/'
@@ -294,6 +442,10 @@ export interface FileRouteTypes {
     | '/categorias'
     | '/productos'
     | '/proveedores'
+    | '/admin/actividad'
+    | '/admin/negocio'
+    | '/admin/usuarios'
+    | '/admin/whatsapp'
     | '/catalogo/categorias'
     | '/catalogo/productos'
     | '/catalogo/proveedores'
@@ -302,13 +454,22 @@ export interface FileRouteTypes {
     | '/inventario/kardex'
     | '/inventario/lotes'
     | '/inventario/stock'
+    | '/reportes/caja'
+    | '/reportes/inventario'
+    | '/reportes/pedidos'
+    | '/reportes/productos'
+    | '/reportes/resumen'
+    | '/reportes/ventas'
+    | '/seguimiento/$token'
     | '/ventas/clientes'
     | '/ventas/cobranzas'
     | '/ventas/mostrador'
     | '/ventas/tablero'
+    | '/admin'
     | '/catalogo'
     | '/compras'
     | '/inventario'
+    | '/reportes'
     | '/ventas'
     | '/ventas/pedidos/nuevo'
     | '/ventas/pedidos'
@@ -317,12 +478,18 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/catalogo'
     | '/categorias'
     | '/inventario'
     | '/productos'
     | '/proveedores'
+    | '/reportes'
     | '/ventas'
+    | '/admin/actividad'
+    | '/admin/negocio'
+    | '/admin/usuarios'
+    | '/admin/whatsapp'
     | '/catalogo/categorias'
     | '/catalogo/productos'
     | '/catalogo/proveedores'
@@ -331,13 +498,22 @@ export interface FileRouteTypes {
     | '/inventario/kardex'
     | '/inventario/lotes'
     | '/inventario/stock'
+    | '/reportes/caja'
+    | '/reportes/inventario'
+    | '/reportes/pedidos'
+    | '/reportes/productos'
+    | '/reportes/resumen'
+    | '/reportes/ventas'
+    | '/seguimiento/$token'
     | '/ventas/clientes'
     | '/ventas/cobranzas'
     | '/ventas/mostrador'
     | '/ventas/tablero'
+    | '/admin/'
     | '/catalogo/'
     | '/compras/'
     | '/inventario/'
+    | '/reportes/'
     | '/ventas/'
     | '/ventas/pedidos/nuevo'
     | '/ventas/pedidos/'
@@ -347,14 +523,17 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   CatalogoRoute: typeof CatalogoRouteWithChildren
   CategoriasRoute: typeof CategoriasRoute
   InventarioRoute: typeof InventarioRouteWithChildren
   ProductosRoute: typeof ProductosRoute
   ProveedoresRoute: typeof ProveedoresRoute
+  ReportesRoute: typeof ReportesRouteWithChildren
   VentasRoute: typeof VentasRouteWithChildren
   ComprasIdRoute: typeof ComprasIdRoute
   ComprasNuevaRoute: typeof ComprasNuevaRoute
+  SeguimientoTokenRoute: typeof SeguimientoTokenRoute
   ComprasIndexRoute: typeof ComprasIndexRoute
 }
 
@@ -365,6 +544,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/catalogo': {
@@ -402,12 +588,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProveedoresRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reportes': {
+      id: '/reportes'
+      path: '/reportes'
+      fullPath: '/reportes'
+      preLoaderRoute: typeof ReportesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ventas': {
       id: '/ventas'
       path: '/ventas'
       fullPath: '/ventas'
       preLoaderRoute: typeof VentasRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/actividad': {
+      id: '/admin/actividad'
+      path: '/actividad'
+      fullPath: '/admin/actividad'
+      preLoaderRoute: typeof AdminActividadRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/negocio': {
+      id: '/admin/negocio'
+      path: '/negocio'
+      fullPath: '/admin/negocio'
+      preLoaderRoute: typeof AdminNegocioRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/usuarios': {
+      id: '/admin/usuarios'
+      path: '/usuarios'
+      fullPath: '/admin/usuarios'
+      preLoaderRoute: typeof AdminUsuariosRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/whatsapp': {
+      id: '/admin/whatsapp'
+      path: '/whatsapp'
+      fullPath: '/admin/whatsapp'
+      preLoaderRoute: typeof AdminWhatsappRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/catalogo/': {
       id: '/catalogo/'
@@ -486,6 +714,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InventarioStockRouteImport
       parentRoute: typeof InventarioRoute
     }
+    '/reportes/': {
+      id: '/reportes/'
+      path: '/'
+      fullPath: '/reportes/'
+      preLoaderRoute: typeof ReportesIndexRouteImport
+      parentRoute: typeof ReportesRoute
+    }
+    '/reportes/caja': {
+      id: '/reportes/caja'
+      path: '/caja'
+      fullPath: '/reportes/caja'
+      preLoaderRoute: typeof ReportesCajaRouteImport
+      parentRoute: typeof ReportesRoute
+    }
+    '/reportes/inventario': {
+      id: '/reportes/inventario'
+      path: '/inventario'
+      fullPath: '/reportes/inventario'
+      preLoaderRoute: typeof ReportesInventarioRouteImport
+      parentRoute: typeof ReportesRoute
+    }
+    '/reportes/pedidos': {
+      id: '/reportes/pedidos'
+      path: '/pedidos'
+      fullPath: '/reportes/pedidos'
+      preLoaderRoute: typeof ReportesPedidosRouteImport
+      parentRoute: typeof ReportesRoute
+    }
+    '/reportes/productos': {
+      id: '/reportes/productos'
+      path: '/productos'
+      fullPath: '/reportes/productos'
+      preLoaderRoute: typeof ReportesProductosRouteImport
+      parentRoute: typeof ReportesRoute
+    }
+    '/reportes/resumen': {
+      id: '/reportes/resumen'
+      path: '/resumen'
+      fullPath: '/reportes/resumen'
+      preLoaderRoute: typeof ReportesResumenRouteImport
+      parentRoute: typeof ReportesRoute
+    }
+    '/reportes/ventas': {
+      id: '/reportes/ventas'
+      path: '/ventas'
+      fullPath: '/reportes/ventas'
+      preLoaderRoute: typeof ReportesVentasRouteImport
+      parentRoute: typeof ReportesRoute
+    }
+    '/seguimiento/$token': {
+      id: '/seguimiento/$token'
+      path: '/seguimiento/$token'
+      fullPath: '/seguimiento/$token'
+      preLoaderRoute: typeof SeguimientoTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ventas/': {
       id: '/ventas/'
       path: '/'
@@ -552,6 +836,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminActividadRoute: typeof AdminActividadRoute
+  AdminNegocioRoute: typeof AdminNegocioRoute
+  AdminUsuariosRoute: typeof AdminUsuariosRoute
+  AdminWhatsappRoute: typeof AdminWhatsappRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminActividadRoute: AdminActividadRoute,
+  AdminNegocioRoute: AdminNegocioRoute,
+  AdminUsuariosRoute: AdminUsuariosRoute,
+  AdminWhatsappRoute: AdminWhatsappRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface CatalogoRouteChildren {
   CatalogoCategoriasRoute: typeof CatalogoCategoriasRoute
   CatalogoProductosRoute: typeof CatalogoProductosRoute
@@ -588,6 +890,30 @@ const InventarioRouteWithChildren = InventarioRoute._addFileChildren(
   InventarioRouteChildren,
 )
 
+interface ReportesRouteChildren {
+  ReportesCajaRoute: typeof ReportesCajaRoute
+  ReportesInventarioRoute: typeof ReportesInventarioRoute
+  ReportesPedidosRoute: typeof ReportesPedidosRoute
+  ReportesProductosRoute: typeof ReportesProductosRoute
+  ReportesResumenRoute: typeof ReportesResumenRoute
+  ReportesVentasRoute: typeof ReportesVentasRoute
+  ReportesIndexRoute: typeof ReportesIndexRoute
+}
+
+const ReportesRouteChildren: ReportesRouteChildren = {
+  ReportesCajaRoute: ReportesCajaRoute,
+  ReportesInventarioRoute: ReportesInventarioRoute,
+  ReportesPedidosRoute: ReportesPedidosRoute,
+  ReportesProductosRoute: ReportesProductosRoute,
+  ReportesResumenRoute: ReportesResumenRoute,
+  ReportesVentasRoute: ReportesVentasRoute,
+  ReportesIndexRoute: ReportesIndexRoute,
+}
+
+const ReportesRouteWithChildren = ReportesRoute._addFileChildren(
+  ReportesRouteChildren,
+)
+
 interface VentasRouteChildren {
   VentasClientesRoute: typeof VentasClientesRoute
   VentasCobranzasRoute: typeof VentasCobranzasRoute
@@ -617,14 +943,17 @@ const VentasRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   CatalogoRoute: CatalogoRouteWithChildren,
   CategoriasRoute: CategoriasRoute,
   InventarioRoute: InventarioRouteWithChildren,
   ProductosRoute: ProductosRoute,
   ProveedoresRoute: ProveedoresRoute,
+  ReportesRoute: ReportesRouteWithChildren,
   VentasRoute: VentasRouteWithChildren,
   ComprasIdRoute: ComprasIdRoute,
   ComprasNuevaRoute: ComprasNuevaRoute,
+  SeguimientoTokenRoute: SeguimientoTokenRoute,
   ComprasIndexRoute: ComprasIndexRoute,
 }
 export const routeTree = rootRouteImport

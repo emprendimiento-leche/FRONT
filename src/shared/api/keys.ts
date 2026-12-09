@@ -2,6 +2,9 @@
 export const qk = {
   me: ['me'] as const,
   config: ['configuracion'] as const,
+  usuarios: ['usuarios'] as const,
+  auditoria: (entidad: string | undefined) => ['auditoria', entidad ?? 'todas'] as const,
+  seguimiento: (token: string) => ['seguimiento', token] as const,
   categorias: ['categorias'] as const,
   productos: ['productos'] as const,
   productosLista: (f: { q?: string; categoriaId?: number; activo?: boolean }) =>
@@ -16,6 +19,8 @@ export const qk = {
   compras: ['compras'] as const,
   comprasLista: (f: { proveedorId?: number; estado?: string }) => ['compras', 'lista', f] as const,
   compra: (id: number) => ['compras', 'detalle', id] as const,
+  consultaDocumento: (tipo: string, numero: string) =>
+    ['consultas', 'documento', tipo, numero] as const,
   clientes: ['clientes'] as const,
   clientesLista: (f: object) => ['clientes', 'lista', f] as const,
   cliente: (id: number) => ['clientes', 'detalle', id] as const,
@@ -24,6 +29,7 @@ export const qk = {
   pedido: (id: number) => ['pedidos', 'detalle', id] as const,
   tablero: ['pedidos', 'tablero'] as const,
   cobranzas: ['cobranzas'] as const,
+  reportes: (nombre: string, f: object) => ['reportes', nombre, f] as const,
   inventario: ['inventario'] as const,
   stock: ['inventario', 'stock'] as const,
   lotes: (f: { estado?: string; productoId?: number }) => ['inventario', 'lotes', f] as const,

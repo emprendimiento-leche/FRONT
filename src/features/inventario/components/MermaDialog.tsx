@@ -7,6 +7,7 @@ import { errorCantidad } from '@/features/compras/compraFormSchema';
 import { Campo } from '@/shared/components/Campo';
 import { ResponsiveModal } from '@/shared/components/ResponsiveModal';
 import '@/shared/lib/zod';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Textarea } from '@/shared/ui/textarea';
@@ -23,7 +24,7 @@ export function MermaDialog({ lote, onClose }: { lote: Lote | null; onClose: () 
       title="Registrar merma"
       description={
         lote
-          ? `${lote.productoNombre} · lote ${lote.codigoLote} · disponible ${formatCantidad(lote.cantidadActual, lote.unidad)}`
+          ? `Para producto dañado, vencido o perdido. ${lote.productoNombre} · lote ${lote.codigoLote} · disponible ${formatCantidad(lote.cantidadActual, lote.unidad)}`
           : undefined
       }
     >
@@ -91,9 +92,7 @@ function MermaForm({ lote, onDone }: { lote: Lote; onDone: () => void }) {
         <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={registrar.isPending}>
-          {registrar.isPending ? 'Guardando…' : 'Registrar merma'}
-        </Button>
+        <SubmitButton pendiente={registrar.isPending}>Registrar merma</SubmitButton>
       </div>
     </form>
   );

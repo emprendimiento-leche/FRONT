@@ -2,6 +2,8 @@ import { ESTADO_LABEL, type EstadoPedido } from '@leche/back/contract';
 import { Link } from '@tanstack/react-router';
 import { ChevronDown, Phone } from 'lucide-react';
 import { useId, useState } from 'react';
+import { BotonWhatsApp } from '@/features/whatsapp/components/BotonWhatsApp';
+import type { PedidoWhatsApp } from '@/features/whatsapp/lib/mensaje';
 import { EstadoError, EstadoVacio, ListaSkeleton } from '@/shared/components/Estados';
 import { PageHeader } from '@/shared/components/PageHeader';
 import { antiguedad, formatFecha } from '@/shared/lib/dates';
@@ -57,6 +59,17 @@ export function CobranzasPage() {
 function Grupo({ grupo: g }: { grupo: GrupoCobranza }) {
   const [abierto, setAbierto] = useState(false);
   const panelId = useId();
+  // Un solo mensaje por cliente con el saldo total; `{pedido}` lista todos los pedidos.
+  const aviso: PedidoWhatsApp = {
+    numero: g.pedidos.map((p) => p.id).join(', #'),
+    clienteNombre: g.nombre,
+    clienteTelefono: g.telefono,
+    resumen: '',
+    total: g.saldoTotal,
+    saldo: g.saldoTotal,
+    fechaCompromiso: null,
+    token: null,
+  };
   return (
     <Card className="gap-0 py-0">
       <button
@@ -89,6 +102,11 @@ function Grupo({ grupo: g }: { grupo: GrupoCobranza }) {
           <Phone className="size-4" aria-hidden /> {g.telefono}
         </a>
       )}
+      <div className="mx-4 mb-3">
+        <BotonWhatsApp pedido={aviso} clave="wa_cobro" outline>
+          Recordar pago
+        </BotonWhatsApp>
+      </div>
       <div id={panelId} hidden={!abierto} className="border-t">
         <ul className="divide-y">
           {g.pedidos.map((p) => (

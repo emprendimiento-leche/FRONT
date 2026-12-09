@@ -1,9 +1,13 @@
-import { ESTADO_LABEL, formatCantidad } from '@leche/back/contract';
+import { ESTADO_LABEL, formatCantidad, plantillaPara } from '@leche/back/contract';
 import { Link, useParams } from '@tanstack/react-router';
-import { ArrowLeft, MapPin, Pencil, Phone } from 'lucide-react';
+import { ArrowLeft, Link2, MapPin, Pencil, Phone } from 'lucide-react';
+import { toast } from 'sonner';
 import { SoloRol } from '@/features/auth/components/SoloRol';
 import { MargenCard } from '@/features/pagos/components/MargenCard';
 import { PagosCard } from '@/features/pagos/components/PagosCard';
+import { BotonWhatsApp } from '@/features/whatsapp/components/BotonWhatsApp';
+import { enlaceSeguimiento } from '@/features/whatsapp/lib/mensaje';
+import { whatsappDeDetalle } from '@/features/whatsapp/lib/pedido';
 import { EstadoError, ListaSkeleton } from '@/shared/components/Estados';
 import { formatFecha, formatFechaNegocio } from '@/shared/lib/dates';
 import { formatSoles } from '@/shared/lib/money';
@@ -40,6 +44,16 @@ export function PedidoDetallePage() {
 
 function Detalle({ pedido: p }: { pedido: PedidoDetalle }) {
   const cambio = useCambioEstado();
+  const whatsapp = whatsappDeDetalle(p);
+  const claveEstado = plantillaPara(p.estado);
+  const copiarEnlace = async () => {
+    try {
+      await navigator.clipboard.writeText(enlaceSeguimiento(p.tokenSeguimiento));
+      toast.success('Enlace copiado');
+    } catch {
+      toast.error('No se pudo copiar el enlace');
+    }
+  };
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -66,6 +80,7 @@ function Detalle({ pedido: p }: { pedido: PedidoDetalle }) {
                   estado: p.estado,
                   total: p.total,
                   totalPagado: p.totalPagado,
+                  whatsapp,
                 },
                 h,
               )
@@ -108,6 +123,19 @@ function Detalle({ pedido: p }: { pedido: PedidoDetalle }) {
                 </p>
               )}
               {p.notas && <p className="pt-2 whitespace-pre-line">{p.notas}</p>}
+              <SoloRol roles={['admin', 'ventas']}>
+                <div className="flex flex-wrap items-start gap-2 border-t pt-3">
+                  {claveEstado && <BotonWhatsApp pedido={whatsapp} clave={claveEstado} outline />}
+                  {p.saldo > 0 && p.estado !== 'cancelado' && (
+                    <BotonWhatsApp pedido={whatsapp} clave="wa_cobro" outline>
+                      Recordar pago
+                    </BotonWhatsApp>
+                  )}
+                  <Button variant="outline" onClick={() => void copiarEnlace()}>
+                    <Link2 aria-hidden /> Copiar enlace de seguimiento
+                  </Button>
+                </div>
+              </SoloRol>
             </CardContent>
           </Card>
 

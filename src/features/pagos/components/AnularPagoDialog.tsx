@@ -1,6 +1,8 @@
 import { pagoAnular } from '@leche/back/contract';
 import { useState } from 'react';
 import { ResponsiveModal } from '@/shared/components/ResponsiveModal';
+import { SubmitButton } from '@/shared/components/SubmitButton';
+import { enfocarPrimerError } from '@/shared/lib/focus';
 import { Button } from '@/shared/ui/button';
 import { Label } from '@/shared/ui/label';
 import { Textarea } from '@/shared/ui/textarea';
@@ -32,9 +34,11 @@ function Formulario({ pagoId, onClose }: { pagoId: number; onClose: () => void }
 
   const enviar = (e: React.FormEvent) => {
     e.preventDefault();
+    const formulario = e.currentTarget;
     const r = pagoAnular.safeParse({ motivo });
     if (!r.success) {
       setError(r.error.issues[0]?.message ?? 'Escribe el motivo');
+      enfocarPrimerError(formulario);
       return;
     }
     anular.mutate({ id: pagoId, ...r.data }, { onSuccess: onClose });
@@ -65,9 +69,9 @@ function Formulario({ pagoId, onClose }: { pagoId: number; onClose: () => void }
         <Button type="button" variant="outline" onClick={onClose}>
           Volver
         </Button>
-        <Button type="submit" variant="destructive" disabled={anular.isPending}>
-          {anular.isPending ? 'Anulando…' : 'Anular pago'}
-        </Button>
+        <SubmitButton variant="destructive" pendiente={anular.isPending} textoPendiente="Anulando…">
+          Anular pago
+        </SubmitButton>
       </div>
     </form>
   );

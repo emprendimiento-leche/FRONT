@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Campo } from '@/shared/components/Campo';
 import { ResponsiveModal } from '@/shared/components/ResponsiveModal';
 import '@/shared/lib/zod';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { Button } from '@/shared/ui/button';
 import { Textarea } from '@/shared/ui/textarea';
 import { useAnularCompra } from '../hooks/useCompras';
@@ -52,9 +53,13 @@ export function AnularCompraDialog({
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
-          <Button type="submit" variant="destructive" disabled={anular.isPending}>
-            {anular.isPending ? 'Anulando…' : 'Anular compra'}
-          </Button>
+          <SubmitButton
+            variant="destructive"
+            pendiente={anular.isPending}
+            textoPendiente="Anulando…"
+          >
+            Anular compra
+          </SubmitButton>
         </div>
       </form>
     </ResponsiveModal>

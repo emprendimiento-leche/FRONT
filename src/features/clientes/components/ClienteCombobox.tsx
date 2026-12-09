@@ -1,11 +1,13 @@
-import { Plus, X } from 'lucide-react';
+import { dniValido, rucValido, type TipoDocumento } from '@leche/back/contract';
+import { Plus, Search, X } from 'lucide-react';
 import { type KeyboardEvent, useId, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { ResponsiveModal } from '@/shared/components/ResponsiveModal';
 import { useDebouncedValue } from '@/shared/lib/debounce';
 import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
-import type { ClienteDetalle } from '../api/clientes';
+import { type ClienteDetalle, fetchCliente } from '../api/clientes';
 import { useBuscarClientes } from '../hooks/useClientes';
 import { ClienteForm } from './ClienteForm';
 
@@ -39,11 +41,27 @@ export function ClienteCombobox({ id, value, onChange, invalid }: Props) {
   const [abierto, setAbierto] = useState(false);
   const [activo, setActivo] = useState(0);
   const [registrando, setRegistrando] = useState(false);
+  const [documento, setDocumento] = useState<{ tipo: TipoDocumento; numero: string } | null>(null);
 
   const q = useDebouncedValue(texto.trim(), 300);
   const busqueda = useBuscarClientes(editando ? q : '');
   const resultados = busqueda.data?.items ?? [];
-  const total = resultados.length + 1; // + "Registrar cliente nuevo"
+  const buscado = texto.trim();
+  const tipoBuscado: TipoDocumento | null = dniValido(buscado)
+    ? 'DNI'
+    : rucValido(buscado)
+      ? 'RUC'
+      : null;
+  // Documento escrito que no coincide con ningún cliente: ofrece consultarlo y registrarlo.
+  const ofrecerBusqueda =
+    editando &&
+    tipoBuscado !== null &&
+    q === buscado &&
+    !busqueda.isPending &&
+    resultados.length === 0;
+  const iBuscar = ofrecerBusqueda ? resultados.length : -1;
+  const iRegistrar = resultados.length + (ofrecerBusqueda ? 1 : 0);
+  const total = iRegistrar + 1; // + "Registrar cliente nuevo"
 
   const elegir = (c: ClienteOpcion) => {
     onChange(c);
@@ -51,9 +69,18 @@ export function ClienteCombobox({ id, value, onChange, invalid }: Props) {
     setTexto('');
     setAbierto(false);
   };
-  const abrirRegistro = () => {
+  const abrirRegistro = (doc: { tipo: TipoDocumento; numero: string } | null = null) => {
     setAbierto(false);
+    setDocumento(doc);
     setRegistrando(true);
+  };
+  const usarExistente = async (id: number) => {
+    try {
+      elegir(aOpcion(await fetchCliente(id)));
+      setRegistrando(false);
+    } catch {
+      toast.error('No se pudo seleccionar el cliente. Intenta de nuevo.');
+    }
   };
   const confirmarOpcion = (i: number) => {
     const c = resultados[i];
@@ -64,7 +91,8 @@ export function ClienteCombobox({ id, value, onChange, invalid }: Props) {
         telefono: c.telefono,
         distrito: c.distritoPrincipal,
       });
-    } else abrirRegistro();
+    } else if (i === iBuscar && tipoBuscado) abrirRegistro({ tipo: tipoBuscado, numero: buscado });
+    else abrirRegistro();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -188,18 +216,36 @@ export function ClienteCombobox({ id, value, onChange, invalid }: Props) {
               </p>
             </li>
           ))}
+          {ofrecerBusqueda && tipoBuscado && (
+            <li
+              id={opcionId(iBuscar)}
+              // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: patrón combobox ARIA
+              role="option"
+              aria-selected={false}
+              tabIndex={-1}
+              className={cn(
+                'flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border-t px-3 py-2 text-sm font-medium text-primary',
+                activo === iBuscar && 'bg-accent',
+              )}
+              onMouseEnter={() => setActivo(iBuscar)}
+              onClick={() => confirmarOpcion(iBuscar)}
+              onKeyDown={() => {}}
+            >
+              <Search className="size-4" aria-hidden /> Buscar {tipoBuscado} {buscado} y registrar
+            </li>
+          )}
           <li
-            id={opcionId(resultados.length)}
+            id={opcionId(iRegistrar)}
             // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: patrón combobox ARIA
             role="option"
             aria-selected={false}
             tabIndex={-1}
             className={cn(
               'flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border-t px-3 py-2 text-sm font-medium text-primary',
-              activo === resultados.length && 'bg-accent',
+              activo === iRegistrar && 'bg-accent',
             )}
-            onMouseEnter={() => setActivo(resultados.length)}
-            onClick={abrirRegistro}
+            onMouseEnter={() => setActivo(iRegistrar)}
+            onClick={() => abrirRegistro()}
             onKeyDown={() => {}}
           >
             <Plus className="size-4" aria-hidden /> Registrar cliente nuevo
@@ -216,6 +262,8 @@ export function ClienteCombobox({ id, value, onChange, invalid }: Props) {
         {registrando && (
           <ClienteForm
             compacto
+            {...(documento ? { documentoInicial: documento } : {})}
+            onUsarExistente={(id) => void usarExistente(id)}
             onDone={(c) => {
               elegir(aOpcion(c));
               setRegistrando(false);

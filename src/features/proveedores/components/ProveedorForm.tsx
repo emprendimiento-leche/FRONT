@@ -3,6 +3,11 @@ import { proveedorInput } from '@leche/back/contract';
 import { useForm } from 'react-hook-form';
 import type { z } from 'zod';
 import '@/shared/lib/zod';
+import type { DatosConsulta } from '@/features/documentos/api/documentos';
+import { DocumentoInput } from '@/features/documentos/components/DocumentoInput';
+import { PropuestaNombre } from '@/features/documentos/components/PropuestaNombre';
+import { useNombreAutorrelleno } from '@/features/documentos/hooks/useNombreAutorrelleno';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
 import { Label } from '@/shared/ui/label';
@@ -21,7 +26,7 @@ export function ProveedorForm({
 }) {
   const crear = useCrearProveedor();
   const actualizar = useActualizarProveedor();
-  const { register, handleSubmit, formState } = useForm<
+  const { register, watch, getValues, setValue, handleSubmit, formState } = useForm<
     Valores,
     unknown,
     z.output<typeof proveedorInput>
@@ -37,6 +42,20 @@ export function ProveedorForm({
     },
   });
   const { errors } = formState;
+  const documento = watch('documento');
+  const nombreAuto = useNombreAutorrelleno(
+    () => getValues('nombre') ?? '',
+    (n) => setValue('nombre', n, { shouldDirty: true }),
+    !!proveedor?.nombre,
+  );
+  const alRecibirDatos = (datos: DatosConsulta) => {
+    nombreAuto.alRecibir(datos.nombre);
+    // No hay campo de dirección: va a las notas solo si están vacías.
+    if (datos.direccion && !(getValues('notas') ?? '').trim()) {
+      const lugar = [datos.direccion, datos.distrito].filter(Boolean).join(', ');
+      setValue('notas', `Dirección: ${lugar}`, { shouldDirty: true });
+    }
+  };
 
   const onSubmit = handleSubmit(async (values) => {
     if (proveedor) await actualizar.mutateAsync({ id: proveedor.id, cambios: values });
@@ -47,26 +66,37 @@ export function ProveedorForm({
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-4">
       <Campo id="nombre" label="Nombre" error={errors.nombre?.message}>
-        <Input id="nombre" aria-invalid={!!errors.nombre} {...register('nombre')} />
-      </Campo>
-      <Campo id="documento" label="RUC (opcional)" error={errors.documento?.message}>
         <Input
-          id="documento"
-          inputMode="numeric"
-          maxLength={11}
-          aria-invalid={!!errors.documento}
-          // Un RUC vacío significa "sin RUC", no un RUC inválido.
-          {...register('documento', {
-            setValueAs: (v: string) => (v.trim() === '' ? undefined : v),
-          })}
+          id="nombre"
+          aria-invalid={!!errors.nombre}
+          {...register('nombre', { onChange: nombreAuto.marcarManual })}
         />
       </Campo>
+      <PropuestaNombre
+        propuesta={nombreAuto.propuesta}
+        etiqueta="SUNAT devolvió la razón social"
+        onReemplazar={nombreAuto.reemplazar}
+        onMantener={nombreAuto.mantener}
+      />
+      <DocumentoInput
+        idPrefix="prov"
+        entidad="proveedor"
+        tipo="RUC"
+        numero={documento ?? ''}
+        labelNumero="RUC (opcional)"
+        // Un RUC vacío significa "sin RUC", no un RUC inválido.
+        onNumero={(n) => setValue('documento', n === '' ? undefined : n, { shouldDirty: true })}
+        error={errors.documento?.message}
+        habilitado={documento !== (proveedor?.documento ?? undefined)}
+        {...(proveedor ? { idActual: proveedor.id } : {})}
+        onDatos={alRecibirDatos}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo id="contacto" label="Contacto" error={errors.contacto?.message}>
           <Input id="contacto" {...register('contacto')} />
         </Campo>
         <Campo id="telefono" label="Teléfono" error={errors.telefono?.message}>
-          <Input id="telefono" type="tel" {...register('telefono')} />
+          <Input id="telefono" type="tel" inputMode="numeric" {...register('telefono')} />
         </Campo>
       </div>
       <Campo id="email" label="Email" error={errors.email?.message}>
@@ -79,9 +109,9 @@ export function ProveedorForm({
         <Button type="button" variant="outline" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={crear.isPending || actualizar.isPending}>
+        <SubmitButton pendiente={crear.isPending || actualizar.isPending}>
           {proveedor ? 'Guardar cambios' : 'Crear proveedor'}
-        </Button>
+        </SubmitButton>
       </div>
     </form>
   );

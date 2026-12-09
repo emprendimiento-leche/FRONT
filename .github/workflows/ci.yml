@@ -1,0 +1,91 @@
+# Requiere el secreto REPOS_TOKEN en este repo (Settings > Secrets and variables > Actions).
+# Es un fine-grained PAT con acceso de solo lectura a "Contents" sobre los repos
+# emprendimiento-leche/DB y emprendimiento-leche/BACK (los repos pueden ser privados
+# y el GITHUB_TOKEN por defecto solo da acceso al repo propio).
+# Crear en: GitHub > Settings > Developer settings > Personal access tokens >
+# Fine-grained tokens > Resource owner: emprendimiento-leche > Repository access:
+# solo DB y BACK > Permissions: Contents = Read-only.
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Rama del evento; los hermanos usan la misma si existe, si no, develop.
+  EVENT_BRANCH: ${{ github.head_ref || github.ref_name }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Los repos hermanos deben quedar en carpetas hermanas (../BACK, ../DB).
+      - uses: actions/checkout@v4
+        with:
+          path: FRONT
+
+      - name: Elegir rama de los hermanos
+        id: sibling
+        env:
+          REPOS_TOKEN: ${{ secrets.REPOS_TOKEN }}
+        run: |
+          for repo in DB BACK; do
+            url="https://x-access-token:${REPOS_TOKEN}@github.com/emprendimiento-leche/${repo}.git"
+            if git ls-remote --exit-code --heads "$url" "$EVENT_BRANCH" >/dev/null 2>&1; then
+              ref="$EVENT_BRANCH"
+            else
+              ref=develop
+            fi
+            echo "$(echo "$repo" | tr 'A-Z' 'a-z')_ref=$ref" >> "$GITHUB_OUTPUT"
+          done
+
+      - uses: actions/checkout@v4
+        with:
+          repository: emprendimiento-leche/DB
+          ref: ${{ steps.sibling.outputs.db_ref }}
+          token: ${{ secrets.REPOS_TOKEN }}
+          path: DB
+
+      - uses: actions/checkout@v4
+        with:
+          repository: emprendimiento-leche/BACK
+          ref: ${{ steps.sibling.outputs.back_ref }}
+          token: ${{ secrets.REPOS_TOKEN }}
+          path: BACK
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: |
+            DB/package-lock.json
+            BACK/package-lock.json
+            FRONT/package-lock.json
+
+      # Orden DB -> BACK -> FRONT, por las dependencias file:../
+      - run: npm ci
+        working-directory: DB
+      - run: npm ci
+        working-directory: BACK
+      - run: npm ci
+        working-directory: FRONT
+
+      # typecheck y build ejecutan antes `build:types` de BACK (pre-scripts).
+      - run: npm run typecheck
+        working-directory: FRONT
+      - run: npm run lint
+        working-directory: FRONT
+      - run: npm test
+        working-directory: FRONT
+      - run: npm run build
+        working-directory: FRONT

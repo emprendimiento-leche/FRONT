@@ -5,7 +5,7 @@ import { ModuleLayout } from '@/shared/components/ModuleNav';
 const ITEMS = [
   { to: '/inventario/stock', label: 'Stock', icon: Boxes },
   { to: '/inventario/lotes', label: 'Lotes', icon: Layers },
-  { to: '/inventario/kardex', label: 'Kardex', icon: History },
+  { to: '/inventario/kardex', label: 'Movimientos', icon: History },
 ] as const;
 
 export const Route = createFileRoute('/inventario')({

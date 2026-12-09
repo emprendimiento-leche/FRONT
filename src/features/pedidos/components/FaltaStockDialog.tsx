@@ -32,7 +32,7 @@ export function FaltaStockDialog({
         <DialogHeader>
           <DialogTitle>Stock insuficiente</DialogTitle>
           <DialogDescription>
-            No hay stock disponible para estos productos. Reduce la cantidad o ingresa mercadería.
+            No alcanza el stock de estos productos. Baja la cantidad o registra una compra.
           </DialogDescription>
         </DialogHeader>
         <ul className="space-y-2 text-sm">

@@ -19,7 +19,7 @@ describe('ProductoForm', () => {
   it('muestra un error en español con un precio inválido', async () => {
     const user = userEvent.setup();
     renderForm();
-    await user.type(screen.getByLabelText('SKU'), 'LEC-1');
+    await user.type(screen.getByLabelText('Código'), 'LEC-1');
     await user.type(screen.getByLabelText('Nombre'), 'Leche');
     await user.type(screen.getByLabelText('Precio de venta (S/)'), '4.567');
     await user.click(screen.getByRole('button', { name: 'Crear producto' }));

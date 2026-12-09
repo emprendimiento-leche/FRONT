@@ -8,6 +8,8 @@ import { useProveedoresActivos } from '@/features/proveedores/hooks/useProveedor
 import { Campo } from '@/shared/components/Campo';
 import { EstadoError, ListaSkeleton } from '@/shared/components/Estados';
 import '@/shared/lib/zod';
+import { BarraFija } from '@/shared/components/BarraFija';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { formatSoles } from '@/shared/lib/money';
 import { Button } from '@/shared/ui/button';
 import { Card, CardContent } from '@/shared/ui/card';
@@ -96,6 +98,7 @@ function Formulario({
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger
+                  ref={field.ref}
                   id="proveedorId"
                   className="w-full"
                   aria-invalid={!!errors.proveedorId}
@@ -167,7 +170,7 @@ function Formulario({
         </Button>
       </section>
 
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t bg-background/95 px-4 py-3 backdrop-blur md:static md:mx-0 md:rounded-lg md:border md:bg-card md:px-4">
+      <BarraFija className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-lg font-semibold">
           Total{' '}
           <span className="tabular-nums" data-testid="total">
@@ -178,11 +181,9 @@ function Formulario({
           <Button type="button" variant="outline" onClick={onCancelar}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={crear.isPending}>
-            {crear.isPending ? 'Guardando…' : 'Registrar compra'}
-          </Button>
+          <SubmitButton pendiente={crear.isPending}>Registrar compra</SubmitButton>
         </div>
-      </div>
+      </BarraFija>
     </form>
   );
 }
@@ -239,6 +240,7 @@ function ItemCompra({
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger
+                  ref={field.ref}
                   id={id('producto')}
                   className="w-full"
                   aria-invalid={!!e?.productoId}

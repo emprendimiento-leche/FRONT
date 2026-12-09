@@ -1,5 +1,6 @@
 import { type EstadoPedido, requiereNota } from '@leche/back/contract';
 import { Ban } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { MenuAcciones } from '@/shared/components/MenuAcciones';
 import { Button } from '@/shared/ui/button';
 import { DropdownMenuItem } from '@/shared/ui/dropdown-menu';
@@ -26,14 +27,24 @@ type Props = {
   onCambiar: (hacia: EstadoPedido) => void;
   disabled?: boolean;
   className?: string;
+  /** Acciones extra para el menú "⋯" (p. ej. avisar por WhatsApp). */
+  extras?: ReactNode;
 };
 
 /** Botones de transición: el principal destacado, el resto en contorno y "Cancelar" en un menú. */
-export function AccionesPedido({ id, desde, siguientes, onCambiar, disabled, className }: Props) {
+export function AccionesPedido({
+  id,
+  desde,
+  siguientes,
+  onCambiar,
+  disabled,
+  className,
+  extras,
+}: Props) {
   const directas = siguientes.filter((h) => h !== 'cancelado');
   const puedeCancelar = siguientes.includes('cancelado');
   const principal = directas.find((h) => !requiereNota(desde, h));
-  if (directas.length === 0 && !puedeCancelar) return null;
+  if (directas.length === 0 && !puedeCancelar && !extras) return null;
   return (
     <div className={className ?? 'flex flex-wrap items-center gap-2'}>
       {directas.map((h) => (
@@ -49,11 +60,14 @@ export function AccionesPedido({ id, desde, siguientes, onCambiar, disabled, cla
           {requiereNota(desde, h) ? 'Devolver' : accionLabel(desde, h)}
         </Button>
       ))}
-      {puedeCancelar && (
+      {(puedeCancelar || extras) && (
         <MenuAcciones label={`Más acciones del pedido ${id}`}>
-          <DropdownMenuItem variant="destructive" onSelect={() => onCambiar('cancelado')}>
-            <Ban aria-hidden /> Cancelar pedido
-          </DropdownMenuItem>
+          {extras}
+          {puedeCancelar && (
+            <DropdownMenuItem variant="destructive" onSelect={() => onCambiar('cancelado')}>
+              <Ban aria-hidden /> Cancelar pedido
+            </DropdownMenuItem>
+          )}
         </MenuAcciones>
       )}
     </div>

@@ -2,19 +2,27 @@ import {
   type ClienteCreate,
   clienteCreate,
   TIPOS_DOCUMENTO,
+  type TipoConsulta,
   type TipoDocumento,
 } from '@leche/back/contract';
 import type { FormEvent } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
+import type { DatosConsulta } from '@/features/documentos/api/documentos';
+import { DocumentoInput } from '@/features/documentos/components/DocumentoInput';
+import { PropuestaNombre } from '@/features/documentos/components/PropuestaNombre';
+import { useNombreAutorrelleno } from '@/features/documentos/hooks/useNombreAutorrelleno';
 import { Campo } from '@/shared/components/Campo';
-import { Button } from '@/shared/ui/button';
+import { SubmitButton } from '@/shared/components/SubmitButton';
 import { Input } from '@/shared/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select';
 import { Textarea } from '@/shared/ui/textarea';
 import type { ClienteDetalle, ClienteResumen } from '../api/clientes';
 import { useActualizarCliente, useCrearCliente } from '../hooks/useClientes';
 
 const SIN_DOCUMENTO = 'ninguno';
+const OPCIONES_TIPO = [
+  { value: SIN_DOCUMENTO, label: 'Ninguno' },
+  ...TIPOS_DOCUMENTO.map((t) => ({ value: t, label: t })),
+];
 
 type Valores = {
   nombre: string;
@@ -30,6 +38,10 @@ type Valores = {
 type Props = {
   /** Si se pasa, edita; si no, crea. */
   cliente?: ClienteDetalle | ClienteResumen;
+  /** Documento precargado (p. ej. desde el combobox): la consulta arranca sola. */
+  documentoInicial?: { tipo: TipoDocumento; numero: string };
+  /** Si se pasa, el aviso de "ya registrado" ofrece usar ese cliente. */
+  onUsarExistente?: (clienteId: number) => void;
   /** Versión corta para el registro rápido dentro de un pedido. */
   compacto?: boolean;
   onDone: (cliente: ClienteDetalle) => void;
@@ -44,23 +56,51 @@ const CAMPOS_ERROR = [
   'notas',
 ] as const;
 
-export function ClienteForm({ cliente, compacto = false, onDone }: Props) {
+export function ClienteForm({
+  cliente,
+  compacto = false,
+  documentoInicial,
+  onUsarExistente,
+  onDone,
+}: Props) {
   const crear = useCrearCliente();
   const actualizar = useActualizarCliente();
   const editando = cliente !== undefined;
-  const { register, control, handleSubmit, setError, formState } = useForm<Valores>({
-    defaultValues: {
-      nombre: cliente?.nombre ?? '',
-      telefono: cliente?.telefono ?? '',
-      documentoTipo: cliente?.documentoTipo ?? SIN_DOCUMENTO,
-      documento: cliente?.documento ?? '',
-      email: cliente?.email ?? '',
-      notas: cliente && 'notas' in cliente ? (cliente.notas ?? '') : '',
-      direccion: '',
-      distrito: '',
-    },
-  });
+  const { register, watch, getValues, setValue, handleSubmit, setError, formState } =
+    useForm<Valores>({
+      defaultValues: {
+        nombre: cliente?.nombre ?? '',
+        telefono: cliente?.telefono ?? '',
+        documentoTipo: cliente?.documentoTipo ?? documentoInicial?.tipo ?? SIN_DOCUMENTO,
+        documento: cliente?.documento ?? documentoInicial?.numero ?? '',
+        email: cliente?.email ?? '',
+        notas: cliente && 'notas' in cliente ? (cliente.notas ?? '') : '',
+        direccion: '',
+        distrito: '',
+      },
+    });
   const { errors } = formState;
+  const tipoDoc = watch('documentoTipo');
+  const numeroDoc = watch('documento');
+  const cambioDoc =
+    tipoDoc !== (cliente?.documentoTipo ?? SIN_DOCUMENTO) ||
+    numeroDoc !== (cliente?.documento ?? '');
+
+  const nombreAuto = useNombreAutorrelleno(
+    () => getValues('nombre'),
+    (n) => setValue('nombre', n, { shouldDirty: true }),
+    editando && !!cliente?.nombre,
+  );
+  const alRecibirDatos = (datos: DatosConsulta, tipo: TipoConsulta) => {
+    nombreAuto.alRecibir(datos.nombre);
+    if (tipo !== 'RUC' || editando) return;
+    if (datos.direccion && !getValues('direccion').trim()) {
+      setValue('direccion', datos.direccion, { shouldDirty: true });
+    }
+    if (datos.distrito && !getValues('distrito').trim()) {
+      setValue('distrito', datos.distrito, { shouldDirty: true });
+    }
+  };
 
   const onSubmit = handleSubmit(async (v) => {
     const tipo = v.documentoTipo === SIN_DOCUMENTO ? null : (v.documentoTipo as TipoDocumento);
@@ -108,44 +148,38 @@ export function ClienteForm({ cliente, compacto = false, onDone }: Props) {
           id="cli-nombre"
           autoComplete="off"
           aria-invalid={!!errors.nombre}
-          {...register('nombre')}
+          {...register('nombre', { onChange: nombreAuto.marcarManual })}
         />
       </Campo>
+      <PropuestaNombre
+        propuesta={nombreAuto.propuesta}
+        etiqueta="La consulta devolvió"
+        onReemplazar={nombreAuto.reemplazar}
+        onMantener={nombreAuto.mantener}
+      />
       <Campo id="cli-telefono" label="Teléfono (opcional)" error={errors.telefono?.message}>
-        <Input id="cli-telefono" type="tel" autoComplete="off" {...register('telefono')} />
+        <Input
+          id="cli-telefono"
+          type="tel"
+          inputMode="numeric"
+          autoComplete="off"
+          {...register('telefono')}
+        />
       </Campo>
-      <div className="grid grid-cols-[8rem_1fr] gap-3">
-        <Campo id="cli-doc-tipo" label="Documento" error={errors.documentoTipo?.message}>
-          <Controller
-            control={control}
-            name="documentoTipo"
-            render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger id="cli-doc-tipo" className="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SIN_DOCUMENTO}>Ninguno</SelectItem>
-                  {TIPOS_DOCUMENTO.map((t) => (
-                    <SelectItem key={t} value={t}>
-                      {t}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </Campo>
-        <Campo id="cli-documento" label="Número" error={errors.documento?.message}>
-          <Input
-            id="cli-documento"
-            inputMode="numeric"
-            autoComplete="off"
-            aria-invalid={!!errors.documento}
-            {...register('documento')}
-          />
-        </Campo>
-      </div>
+      <DocumentoInput
+        idPrefix="cli"
+        entidad="cliente"
+        tipo={tipoDoc}
+        numero={numeroDoc}
+        opciones={OPCIONES_TIPO}
+        onTipo={(t) => setValue('documentoTipo', t, { shouldDirty: true })}
+        onNumero={(n) => setValue('documento', n, { shouldDirty: true })}
+        error={errors.documento?.message ?? errors.documentoTipo?.message}
+        habilitado={!editando || cambioDoc}
+        {...(editando ? { idActual: cliente.id } : {})}
+        onDatos={alRecibirDatos}
+        {...(onUsarExistente ? { onUsarExistente: (e) => onUsarExistente(e.id) } : {})}
+      />
       {!compacto && (
         <>
           <Campo id="cli-email" label="Email (opcional)" error={errors.email?.message}>
@@ -166,9 +200,9 @@ export function ClienteForm({ cliente, compacto = false, onDone }: Props) {
           </Campo>
         </div>
       )}
-      <Button type="submit" className="w-full" disabled={pendiente}>
-        {pendiente ? 'Guardando…' : editando ? 'Guardar cambios' : 'Guardar cliente'}
-      </Button>
+      <SubmitButton className="w-full" pendiente={pendiente}>
+        {editando ? 'Guardar cambios' : 'Guardar cliente'}
+      </SubmitButton>
     </form>
   );
 }

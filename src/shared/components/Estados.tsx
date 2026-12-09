@@ -30,13 +30,18 @@ export function EstadoError({ error, onRetry }: { error: unknown; onRetry?: () =
       className="flex flex-col items-center gap-3 rounded-lg border border-destructive/40 bg-card px-6 py-10 text-center"
     >
       <AlertCircle className="size-8 text-destructive" aria-hidden />
-      <p className="font-medium">No se pudo cargar la información</p>
-      <p className="text-sm text-muted-foreground">{errorMessage(error)}</p>
+      <p className="font-medium">
+        No se pudo cargar la información. Revisa tu conexión e intenta de nuevo
+      </p>
       {onRetry && (
         <Button variant="outline" onClick={onRetry}>
           Reintentar
         </Button>
       )}
+      <details className="text-sm text-muted-foreground">
+        <summary className="cursor-pointer">Ver detalle</summary>
+        <p className="mt-1">{errorMessage(error)}</p>
+      </details>
     </div>
   );
 }
